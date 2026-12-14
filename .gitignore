@@ -1,0 +1,12 @@
+node_modules/
+extension/vendor/
+*.pgn
+*.log
+*.zip
+*.crx
+*.pem
+.env*
+.DS_Store
+Thumbs.db
+coverage/
+*.local.*

@@ -1,0 +1,19 @@
+{
+  "name": "qihui-chess",
+  "version": "0.4.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "commonjs",
+  "description": "Bilingual local chess review and spaced practice for Chrome",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "19.0.2"
+  }
+}

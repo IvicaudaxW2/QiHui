@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "棋回 · QiHui",
+  "version": "0.4.0",
+  "description": "在本机复盘国际象棋对局，查看关键回合并练习错题。Local chess review, highlights and practice.",
+  "action": {
+    "default_icon": {
+      "16": "icons/16.png",
+      "20": "icons/20.png",
+      "24": "icons/24.png",
+      "32": "icons/32.png",
+      "40": "icons/40.png",
+      "48": "icons/48.png",
+      "64": "icons/64.png",
+      "128": "icons/128.png"
+    },
+    "default_title": "棋回 · QiHui"
+  },
+  "background": {
+    "service_worker": "launch.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.duolingo.cn/chess-matches*"
+      ],
+      "js": [
+        "history-reader.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self'; worker-src 'self'"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "20": "icons/20.png",
+    "24": "icons/24.png",
+    "32": "icons/32.png",
+    "40": "icons/40.png",
+    "48": "icons/48.png",
+    "64": "icons/64.png",
+    "128": "icons/128.png"
+  }
+}

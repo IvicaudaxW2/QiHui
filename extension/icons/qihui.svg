@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>棋回</title>
+  <rect width="128" height="128" rx="43" fill="#8dc16d"/>
+  <path fill="#fff" d="M29 36a8 8 0 0 1 16 0v6a5.5 5.5 0 0 0 11 0v-6a8 8 0 0 1 16 0v6a5.5 5.5 0 0 0 11 0v-6a8 8 0 0 1 16 0v15q0 8-7 12l-6 4q-3 2-2 7l5 18q1 4-4 4H43q-5 0-4-4l5-18q1-5-2-7l-6-4q-7-4-7-12Z"/>
+  <path stroke="#155c48" stroke-width="6" stroke-linecap="round" d="M43 65h42"/>
+  <rect x="28" y="92" width="72" height="10" rx="5" fill="#ffce58"/>
+</svg>

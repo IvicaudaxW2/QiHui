@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <radialGradient id="soft">
+      <stop stop-color="#203525" stop-opacity=".32"/>
+      <stop offset=".58" stop-color="#294330" stop-opacity=".225"/>
+      <stop offset=".84" stop-color="#304d36" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#304d36" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#132820" stop-opacity=".57"/>
+      <stop offset=".71" stop-color="#152a21" stop-opacity=".43"/>
+      <stop offset="1" stop-color="#213927" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="25.2" cy="43" rx="21" ry="4.85" fill="url(#soft)"/>
+  <ellipse cx="24" cy="42.85" rx="17.3" ry="2.85" fill="url(#contact)"/>
+</svg>

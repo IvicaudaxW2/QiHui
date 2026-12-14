@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>棋回 · 我的关键回合</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="top"><div class="logo"><img src="icons/64.png" width="36" height="36" alt=""><span id="zhBrand">棋回</span><img id="wordmark" src="icons/wordmark.svg" width="77" alt="QiHui" hidden></div><nav><button id="practice" >错题本</button><button id="review">我的总结</button><button id="watch">看回放</button><button id="history" hidden>对战记录</button></nav><button class="primary" id="add">其他棋谱</button><button id="language" type="button" aria-label="选择语言">English</button></div></header>
+<main>
+<section id="cloud" hidden><div class="line"><h1>我的总结</h1><button id="pull" class="primary">检查新对局</button></div><p id="message" role="status">自动检查默认关闭。分析在本机完成，讲解由棋回生成。</p><p class="syncNotice">只在你有权访问并且平台允许时同步本人已结束的对局。手动检查或开启自动检查会连接多邻国中国站，最多读取最近 100 局。</p><label class="autoOpt"><input type="checkbox" id="autoRefresh"> 打开棋回时检查新对局</label> <button id="refreshAll">重新核对全部棋谱</button><details id="guide"><summary>怎样使用棋回？</summary>
+<ol>
+<li><strong>先试一道题</strong><p>在「错题本」选择「示例题」。先点棋子，再点目标格。卡住时用「给点提示」。</p></li>
+<li><strong>导入或同步</strong><p>「其他棋谱」可把自己的 PGN 转成练习题。要复盘多邻国对局，请在同一浏览器登录中国站，再点「检查新对局」。</p></li>
+<li><strong>看一段实战</strong><p>同步后在「逐局总结」选择对局。点 ★ 看亮点，点 ! 看失误，点 ◇ 看能更快赢的走法。可在「播放设置」调整连播。</p></li>
+</ol></details><div id="verifiedLatest" class="latestGame" hidden></div><div id="report"></div><div class="line"><button id="resume" hidden>继续上次分析</button><button id="cancel" hidden>停止</button><button id="goBook" hidden class="primary">练习我的错题</button></div><div id="archive" hidden><span id="scope"></span><div class="summarySwitch" role="tablist" aria-label="总结范围"><button role="tab" id="globalTab" aria-selected="true" aria-controls="overviewPanel">全局总结</button><button role="tab" id="gameTab" aria-selected="false" aria-controls="perGamePanel">逐局总结</button></div>
+<div role="tabpanel" id="overviewPanel" aria-labelledby="globalTab"></div>
+<div role="tabpanel" id="perGamePanel" aria-labelledby="gameTab" hidden><p id="breakdown"></p><div id="journal"></div></div></div></section><section id="study">
+<div id="viewer" class="bar" hidden>
+<select id="gameSelect" aria-label="选择对局"></select><div class="modes" role="group" aria-label="播放范围"><button id="mistakes">错题片段</button><button id="whole">整局</button></div>
+</div>
+<div class="bar training"><strong id="turn"></strong><span id="sequence"></span><select id="group" aria-label="选题"><option value="own">我的错题</option><option value="due">到期复习</option><option value="demo" selected>示例题</option></select></div>
+<div id="coach">
+<svg width="72" height="72" viewBox="0 0 84 84" aria-hidden="true" class="rook">
+<ellipse cx="42" cy="75" rx="33" ry="6" fill="#d5e6ed"/>
+<g stroke="#563945" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4">
+<path fill="#ffb43c" d="M14 29Q9 26 9 21V10Q9 6 14 6H22Q26 6 26 10V16H33V9Q33 5 38 5H46Q51 5 51 9V16H58V10Q58 6 62 6H70Q75 6 75 10V21Q75 26 70 29L65 32L69 59L73 63Q78 74 68 74H16Q6 74 11 63L15 59L19 32Z"/>
+<path d="M18 29H66" stroke="#e88a27" stroke-width="5"/><path d="M17 60H66M17 27H67"/>
+<path d="M21 66H54M16 12V19" stroke="#ffe49b" stroke-width="4"/>
+<path d="M30 39V44M54 39V44" stroke-width="5.6"/><path class="smile" d="M37 46Q42 52 47 46" fill="none"/><path class="ooh" d="M39 50Q42 45 45 50" fill="none"/>
+<path d="M24 49H28M56 49H60" stroke="#eb702e" stroke-width="4"/>
+</g></svg>
+<div class="bubble" aria-live="polite" aria-atomic="true"><div class="during"><div class="cap"><b id="phase"></b><small id="origin"></small></div><div id="context"></div></div><div class="training" id="feedback"></div></div>
+</div>
+<div class="frame"><div id="board" aria-label="棋盘"></div></div>
+<div id="transport" hidden>
+<div id="clipRail" hidden><span id="clipCount"></span><button id="clipBack" aria-label="上一处错题">‹</button><div id="clipDots" role="group" aria-label="本局错题，选择编号开始回放"></div><button id="clipAhead" aria-label="下一处错题">›</button></div>
+<div id="choices" hidden role="group" aria-label="分别演示这一处的走法"><button id="mine" title="连播我的走法和对方回应"><span>▶</span>实战回放</button><button id="better"><span>✓</span>建议走法</button></div>
+
+<div id="points" hidden><button id="starCount" title="跳到下一个亮点"></button><div id="marks" role="group" aria-label="按走棋顺序排列的关键步，点击看这一步"></div><button id="errorCount" title="跳到下一次错题"></button></div>
+<input type="range" min="0" max="1" value="0" id="scrub" aria-label="回放进度">
+<div class="buttons"><button id="prev" aria-label="上一步" title="上一步"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="togglePlay" class="primary">播放</button><button id="forward" aria-label="下一步" title="下一步"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><select id="rate" aria-label="速度"><option value="0.65">慢速</option><option value="1" selected>常速</option><option value="1.6">快速</option><option value="2.5">很快</option></select></div>
+<div class="more"><button id="replayQ">我来试试</button><button id="thisClip">回看错题</button><button id="fromWhole" hidden>✓ 建议走法</button><button id="nextClip">下一处错题</button></div>
+<details id="settings"><summary>播放设置</summary><div id="clipOptions"><select id="clipSelect" aria-label="选择错题片段"></select><label><input id="compare" checked type="checkbox"> 实战后接着看建议</label><label><input id="chain" type="checkbox"> 连播本局错题</label></div><div class="more"><button id="restart">回到开头</button><button id="end">跳到最后</button></div></details>
+</div>
+<div id="tasks"><div class="buttons"><button id="again">重来</button><button id="hint">给点提示</button><button id="answer" class="primary">看答案</button><button class="primary" id="next" hidden>下一题</button></div>
+<div class="more"><button id="solo">只播这次错题</button><button id="seeGame">回看整局</button></div>
+<details id="queue"><summary>换一道题　<span id="progress"></span></summary><div id="items"></div><p id="summary"></p></details></div>
+<div class="source">棋回精选和建议来自本机分析。对局从新到旧排列，最上面是最新一局。</div>
+</section>
+
+<section id="records" hidden><div class="line"><h1>对战记录</h1><button id="edit" class="primary">录入战绩</button></div><div id="overview"></div>
+<button id="goStudy">打开错题本　→</button></section>
+<footer>棋回 · 棋谱和练习保存在此浏览器 · 独立开发，与多邻国无关联</footer>
+</main>
+<dialog id="modal"><div class="line"><h2 id="modalTitle">导入棋谱</h2><button id="close" aria-label="关闭">×</button></div>
+<div id="pgnPanel"><p>选择一局标准 PGN 棋谱。Stockfish 19 Lite 在本机搜索 12 层，为你生成练习题。建议可能有遗漏。</p><input type="file" id="pgnFile" accept=".pgn,.txt"><textarea id="pgn" placeholder="粘贴走法，例如 1. e4 e5 2. Nf3 Nc6"></textarea></div>
+<div id="resultsPanel" hidden><p>粘贴在对战记录中选中的文字，或按页面顺序输入「赢输和」。只保留胜负顺序，确认后替换上次统计。</p><textarea id="results" placeholder="例如 赢赢输和"></textarea><p id="count"></p></div>
+<label id="sideLine">我执 <select id="side"><option value="w">白棋</option><option value="b">黑棋</option></select></label><button id="testPgn">填入测试棋谱</button>
+<p id="status" role="status"></p><button id="save" class="primary">分析棋谱</button></dialog>
+<script type="module" src="app.mjs"></script></body></html>

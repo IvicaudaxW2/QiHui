@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="80" viewBox="0 0 216 80">
+  <title>QiHui</title>
+  <g stroke="#426d32" fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="32" cy="38" rx="23" ry="25"/>
+    <path d="m38 52 15 16M76 33v27M104 15v45m36-45v45m-36-23h36m22-4v16a12 12 0 0 0 24 0V33m0 15v12m21-27v27"/>
+  </g>
+  <g fill="#8dc16d"><circle cx="76" cy="14" r="7"/><circle cx="207" cy="14" r="7"/></g>
+</svg>
