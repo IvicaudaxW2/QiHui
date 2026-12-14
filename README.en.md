@@ -8,6 +8,8 @@ Review your Duolingo chess games in Chrome. Play on your phone, then open QiHui 
 
 **[Download QiHui v0.5.0 for Chrome (ZIP)](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.5.0/QiHui-v0.5.0-Chrome.zip)** · [Latest release](https://github.com/IvicaudaxW2/QiHui/releases/latest)
 
+> **To sync games from your phone, sign in to Duolingo on your computer.** Use the same Duolingo account you play with on your phone and the Chrome profile where you installed QiHui. Signing in on your phone alone won’t sync your games. Examples and PGN analysis work without signing in.
+
 ## Install in Chrome
 
 The ZIP includes Stockfish. No Node.js setup is required.
@@ -15,6 +17,8 @@ The ZIP includes Stockfish. No Node.js setup is required.
 1. Extract `QiHui-v0.5.0-Chrome.zip` to a permanent folder. Keep the folder in place after installation.
 2. Open `chrome://extensions` in Chrome. Turn on **Developer mode** and click **Load unpacked**.
 3. Select the folder that contains **`manifest.json`**. Pin **棋回 · QiHui** in the Extensions menu, then click the green rook.
+
+**First sync** · Go to **Review → Game source**, choose your site, and click **Open match history**. Once you can see your games on Duolingo, return to QiHui and click **Check for games**. Leave the tab open while it analyzes your games.
 
 You can try **Practice → Examples** without signing in.
 
@@ -37,7 +41,7 @@ If you used **Code → Download ZIP**, you have the source code. Follow the [bui
 
 ### Sync games from your phone
 
-Under **Review → Game source**, choose the site you use on your phone. Click **Open match history** and sign in with the same account. Return to QiHui, click **Check for games**, and leave the tab open during the first analysis.
+Choose the site where your games appear. Switching the interface language does not switch sites.
 
 - [Duolingo China](https://www.duolingo.cn/chess-matches) keeps your existing games and practice history.
 - [International](https://www.duolingo.com/chess-matches) is experimental. We’ve tested the integration with sample games only. [Duolingo’s terms](https://www.duolingo.com/terms?wantsPlainInfo=1) restrict automated collection. Only enable sync if you have permission. Checking the box does not grant permission. You can also use **Import PGN** with games you have the right to analyze.
@@ -46,7 +50,7 @@ Under **Review → Game source**, choose the site you use on your phone. Click *
 
 For automatic sync, select **Check for games when I open QiHui**. It’s off by default. Each time you open the extension, it checks up to 100 recent games. A game has to be finished and listed on the website first.
 
-Each site has its own game history, practice progress, and sync settings. Changing the interface language keeps the same site. Sync relies on undocumented interfaces. [Read about sync and privacy](docs/privacy.md).
+Each site has its own game history, practice progress, and sync settings. Sync relies on undocumented interfaces. [Read about sync and privacy](docs/privacy.md).
 
 ### Replay a game
 
@@ -67,6 +71,8 @@ Click **Try it** during a replay. Click a piece, then its destination. **Hint** 
 You can also start with **Practice → Examples**. To use your own PGN, click **Import PGN**, paste or upload one standard game, choose your side, and click **Analyze game**. The puzzles appear in **Practice**. Imported games stay separate from your synced history.
 
 ## FAQ
+
+**QiHui still asks me to sign in.** Click **Open match history** in QiHui. Check that you can see your games in that tab. A different browser or Chrome profile has a separate sign-in. If the page stays blank, reload it and retry **Check for games**.
 
 **Why is my latest game missing?** Check that the game appears on the selected site, then click **Check for games**. If the result or moves look wrong, click **Recheck all games**.
 
