@@ -1,5 +1,12 @@
 // The archive uses stable Chinese labels. Only the presentation changes with language.
-export const en = globalThis.localStorage?.getItem('qh.lang') === 'en'
+const storage = globalThis.localStorage
+const locale = globalThis.navigator?.language
+const existing = ['archive', 'own', 'auto', 'log', 'levelProgress', 'results'].some(
+  (name) => storage?.getItem('qh.' + name) != null,
+)
+export const en =
+  (storage?.getItem('qh.lang') ??
+    (storage && !existing && locale && !/^zh\b/i.test(locale) ? 'en' : 'zh')) === 'en'
 export const tr = (zh, english) => (en ? english : zh)
 export const pieceName = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' }
 export const sideName = (s) => (s === 'w' ? 'White' : 'Black')
@@ -100,15 +107,20 @@ const labels = {
   '在「错题本」选择「示例题」。先点棋子，再点目标格。卡住时用「给点提示」。':
     'Open Practice and choose Examples. Select a piece and then its destination. Use Hint if you get stuck.',
   导入或同步: 'Import or sync',
-  '「其他棋谱」可把自己的 PGN 转成练习题。要复盘多邻国对局，请在同一浏览器登录中国站，再点「检查新对局」。':
-    'Import PGN turns a game into exercises. To review Duolingo games, sign in to the China site in this browser and select Check for games.',
+  '「其他棋谱」可把自己的 PGN 转成练习题。要复盘多邻国对局，请在同一浏览器登录所选站点，再点「检查新对局」。':
+    'Import PGN turns a game into exercises. To review Duolingo games, sign in to the selected site in this browser and select Check for games.',
   看一段实战: 'Watch a clip',
   '同步后在「逐局总结」选择对局。点 ★ 看亮点，点 ! 看失误，点 ◇ 看能更快赢的走法。可在「播放设置」调整连播。':
     'After syncing, choose By game. Select ★ for highlights, ! for mistakes or ◇ for faster finishes. Playback settings control autoplay.',
-  '只在你有权访问并且平台允许时同步本人已结束的对局。手动检查或开启自动检查会连接多邻国中国站，最多读取最近 100 局。':
-    'Sync only your own completed games where permitted. Manual and automatic checks contact Duolingo China and read up to 100 recent games.',
+  '只在你有权访问并且平台允许时同步本人已结束的对局。手动检查或开启自动检查会连接所选站点，最多读取最近 100 局。':
+    'Sync only your own completed games where permitted. Manual and automatic checks contact the selected site and read up to 100 recent games.',
   '自动检查默认关闭。分析在本机完成，讲解由棋回生成。':
     'Automatic checks are off by default. QiHui analyzes and explains games locally.',
+  对局来源: 'Game source',
+  '中国站 · duolingo.cn': 'China · duolingo.cn',
+  '国际站 · duolingo.com': 'International · duolingo.com',
+  '打开对战记录 ↗': 'Open match history ↗',
+  '服务条款 ↗': 'Terms ↗',
   选择语言: 'Language',
   中文: '中文',
 }
@@ -152,8 +164,9 @@ export function statusMessage(t) {
       numbers[4]
     )
   if (t.includes('正在按其余对局')) return 'Reviewing your decisions against the other games…'
+  if (t.includes('所选站点登录')) return 'Open match history on the selected site, sign in, and try again.'
   if (t.includes('尚未登录') || t.includes('登录'))
-    return 'Sign in to Duolingo China in this browser and try again.'
+    return 'Sign in to the selected Duolingo site in this browser and try again.'
   if (t.includes('PGN') || t.includes('标准初始局面') || t.includes('单局棋谱'))
     return 'Use one valid PGN game from the standard starting position, up to 500 plies.'
   if (t.includes('超时')) return 'The request timed out. Please try again.'

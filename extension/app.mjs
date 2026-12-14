@@ -14,8 +14,17 @@ import {
   choice,
   tellMove,
 } from './player.mjs'
+const sites = globalThis.qiSites
+const site = sites.select(location.search, localStorage, navigator.language)
+const storageKey = (name) => sites.key(site, name)
+const international = site === 'global'
+const siteName = international ? 'duolingo.com' : 'duolingo.cn'
+if (!localStorage.getItem('qh.site')) {
+  localStorage.setItem('qh.site', sites.select('', localStorage, navigator.language))
+}
+if (!localStorage.getItem('qh.lang')) localStorage.setItem('qh.lang', en ? 'en' : 'zh')
 localizePage()
-if (!localStorage.getItem('qh.archive')) document.getElementById('guide').open = true
+if (!localStorage.getItem(storageKey('archive'))) document.getElementById('guide').open = true
 let viewing = false
 function paintPlayback(fen, step, first, g) {
   if (first) black = g.side === 'b'
@@ -54,8 +63,8 @@ const make = (tag, label) => {
   a.textContent = label
   return a
 }
-const save = (key, v) => localStorage.setItem('qh.' + key, JSON.stringify(v))
-const get = (key, d) => JSON.parse(localStorage.getItem('qh.' + key) || 'null') ?? d
+const save = (key, v) => localStorage.setItem(storageKey(key), JSON.stringify(v))
+const get = (key, d) => JSON.parse(localStorage.getItem(storageKey(key)) || 'null') ?? d
 let own = get('own', []),
   log = get('log', {}),
   list = [],
@@ -487,13 +496,13 @@ on('save', async () => {
 function selectedResults() {
   if (location.hash.startsWith('#results=')) {
     const row = new URLSearchParams(location.hash.slice(1)).get('results')
-    history.replaceState(null, '', location.pathname)
+    history.replaceState(null, '', location.pathname + '?site=' + site)
     tab(true)
     modal(true, readResults(row))
   }
 }
 window.addEventListener('storage', (e) => {
-  if (e.key === 'qh.results' && !$('records').hidden) tab(true)
+  if (e.key === storageKey('results') && !$('records').hidden) tab(true)
 })
 
 import { replay, tally, collect, analyze } from './sync.mjs'
@@ -617,7 +626,7 @@ function checkpoint() {
     return
   }
   save('archive', batch)
-  localStorage.removeItem('qh.levelProgress')
+  localStorage.removeItem(storageKey('levelProgress'))
   const imported = own.filter((q) => !q.source.startsWith('实战 · '))
   const next = [...batch.games.flatMap((g) => candidates(g)), ...imported]
   save('own', next)
@@ -628,7 +637,57 @@ const tell = (t) => {
   txt('message', statusMessage(t))
   document.title = tr('棋回 · ', 'QiHui · ') + statusMessage(t).slice(0, 100)
 }
-$('autoRefresh').checked = get('auto', false)
+$('site').value = site
+$('site').onchange = () => {
+  const next = $('site').value
+  if (running || !Object.hasOwn(sites.urls, next) || next === site) return
+  localStorage.setItem('qh.site', next)
+  location.replace('index.html?site=' + next)
+}
+$('historyLink').href = sites.urls[site]
+show('globalOpt', international)
+txt(
+  'globalWarning',
+  tr(
+    '国际站同步仍在测试。多邻国条款限制自动采集。没有明确许可时，请使用「其他棋谱」导入有权使用的 PGN。',
+    'International sync is experimental. Duolingo restricts automated collection. Without permission, use Import PGN for games you have the right to analyze.',
+  ),
+)
+txt(
+  'globalConsent',
+  tr('我有权同步本人在国际站已结束的对局', 'I have permission to sync my completed games on duolingo.com.'),
+)
+const canSync = () => !international || get('permitted', false) === true
+function updateControls() {
+  const allowed = canSync()
+  $('allowGlobal').checked = international && allowed
+  $('site').disabled = !!running
+  $('allowGlobal').disabled = !!running
+  $('pull').disabled = $('refreshAll').disabled = !!running || !allowed
+  $('autoRefresh').disabled = !allowed
+  $('autoRefresh').checked = allowed && get('auto', false) === true
+}
+$('allowGlobal').onchange = () => {
+  if (!international || running) return
+  save('permitted', $('allowGlobal').checked)
+  if (!canSync()) save('auto', false)
+  updateControls()
+  tell(
+    canSync()
+      ? tr('可以手动检查国际站对局。', 'Ready to check duolingo.com.')
+      : tr(
+          '国际站同步已关闭，已有记录仍保存在本机。',
+          'International sync is off. Your saved games remain on this device.',
+        ),
+  )
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === storageKey('permitted') || e.key === storageKey('auto') || e.key === null) {
+    if (!canSync() && running) running.abort()
+    updateControls()
+  }
+})
+updateControls()
 if ($('autoRefresh').checked)
   txt(
     'message',
@@ -638,7 +697,8 @@ if ($('autoRefresh').checked)
     ),
   )
 $('autoRefresh').onchange = () => {
-  const enabled = $('autoRefresh').checked
+  const enabled = canSync() && $('autoRefresh').checked
+  if (enabled) localStorage.setItem('qh.site', site)
   save('auto', enabled)
   tell(
     enabled
@@ -648,8 +708,8 @@ $('autoRefresh').onchange = () => {
 }
 on('refreshAll', () => pull(null, false, true))
 async function pull(tabId, onlyAnalysis = false, full = false) {
-  if (running) return
-  return navigator.locks.request('qh.refresh', { ifAvailable: true }, async (lock) => {
+  if (running || (!onlyAnalysis && !canSync())) return
+  return navigator.locks.request(storageKey('refresh'), { ifAvailable: true }, async (lock) => {
     if (!lock)
       return tell(
         tr(
@@ -666,7 +726,7 @@ function syncSummary(games, reused, analyzed) {
   if (en)
     return (
       games.length +
-      ' games · Reused ' +
+      (games.length === 1 ? ' game · Reused ' : ' games · Reused ') +
       reused +
       ' · Analyzed ' +
       analyzed +
@@ -700,39 +760,43 @@ async function refresh(tabId, onlyAnalysis, full) {
   own = get('own', own)
   const ctl = new AbortController()
   running = ctl
+  updateControls()
   $('language').disabled = true
-  $('pull').disabled = true
-  $('refreshAll').disabled = true
   show('cancel', true)
   show('resume', false)
   reportChanged = false
   try {
     if (!onlyAnalysis) {
-      tell(tr('正在连接多邻国的对战记录页…', 'Connecting to Duolingo China…'))
+      if (!canSync()) return
+      tell(tr('正在连接 ', 'Connecting to ') + siteName + '…')
       if (!tabId) {
         const prev = get('historyTab', null)
         if (Number.isInteger(prev)) {
           try {
-            if ((await chrome.tabs.sendMessage(prev, { type: 'ready' }, { frameId: 0 }))?.ready) tabId = prev
+            const ack = await chrome.tabs.sendMessage(prev, { type: 'ready', site }, { frameId: 0 })
+            if (ack?.ready && ack.site === site) tabId = prev
           } catch {}
         }
       }
       if (!tabId) {
-        const t = await chrome.tabs.create({ url: 'https://www.duolingo.cn/chess-matches', active: false })
+        const t = await chrome.tabs.create({ url: sites.urls[site], active: false })
         tabId = t.id
       }
       const send = async (msg) => {
         let res
         for (let i = 0; i < 150; i++) {
           ctl.signal.throwIfAborted()
+          if (!canSync()) throw Error(tr('同步已关闭。', 'Sync is off.'))
           try {
-            res = await chrome.tabs.sendMessage(tabId, msg, { frameId: 0 })
+            res = await chrome.tabs.sendMessage(tabId, { ...msg, site }, { frameId: 0 })
             break
           } catch {
             if (msg.type !== 'list') break
             if (i % 10 === 9)
               tell(
-                en ? 'Waiting for match history…' : '等待对战记录页加载 · ' + Math.round((i + 1) / 2) + ' 秒',
+                en
+                  ? 'Waiting for match history…'
+                  : '等待 ' + siteName + ' 对战记录页加载 · ' + Math.round((i + 1) / 2) + ' 秒',
               )
             await new Promise((r) => setTimeout(r, 500))
           }
@@ -790,7 +854,7 @@ async function refresh(tabId, onlyAnalysis, full) {
             [...new Set(batch.skips.map((r) => r[1]))].join('、'),
         )
       checkpoint()
-      localStorage.removeItem('qh.pending')
+      localStorage.removeItem(storageKey('pending'))
     }
     const jobs = batch.games.filter((g) => !g.raw12).length
     const reused = onlyAnalysis ? batch.games.length - jobs : batch.reused
@@ -820,15 +884,14 @@ async function refresh(tabId, onlyAnalysis, full) {
       reportChanged = false
       if (!$('cloud').hidden) renderReport()
     }
-    $('pull').disabled = false
-    $('refreshAll').disabled = false
+    updateControls()
     show('cancel', false)
     show('resume', !!get('levelProgress', null) || !!batch?.games.some((g) => g.model !== 'level-1'))
   }
 }
 let newer = false
 window.addEventListener('storage', (e) => {
-  if (e.key !== 'qh.archive' || running || !e.newValue) return
+  if (e.key !== storageKey('archive') || running || !e.newValue) return
   const incoming = JSON.parse(e.newValue)
   if (!incoming?.games?.length) return
   if ($('cloud').hidden) {
@@ -844,7 +907,7 @@ window.addEventListener('storage', (e) => {
   tell(tr('对局记录已更新 · ', 'Games updated · ') + gameName(batch.games[0], batch.games))
 })
 window.addEventListener('storage', (e) => {
-  if (e.key === 'qh.own' && e.newValue && !running) own = JSON.parse(e.newValue)
+  if (e.key === storageKey('own') && e.newValue && !running) own = JSON.parse(e.newValue)
 })
 on('review', () => {
   if (newer) {
@@ -899,7 +962,7 @@ on('watch', () => player.open(selectedGame(), null, 'whole'))
 group(own.length ? 'own' : 'demo')
 dashboard()
 selectedResults()
-const uiStateKey = 'qh.session'
+const uiStateKey = storageKey('session')
 function changeLanguage() {
   if (running || $('modal').open) return
   const scene = {
@@ -951,9 +1014,9 @@ restoreView()
 
 const sourceTab = Number(new URLSearchParams(location.hash.slice(1)).get('sync'))
 if (Number.isSafeInteger(sourceTab) && sourceTab > 0) {
-  history.replaceState(null, '', location.pathname)
-  pull(sourceTab)
+  history.replaceState(null, '', location.pathname + '?site=' + site)
+  if (canSync()) pull(sourceTab)
 } else if (location.hash === '#auto') {
-  history.replaceState(null, '', location.pathname)
+  history.replaceState(null, '', location.pathname + '?site=' + site)
   if ($('autoRefresh').checked) pull()
 }

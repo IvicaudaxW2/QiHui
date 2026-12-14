@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "棋回 · QiHui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "在本机复盘国际象棋对局，查看关键回合并练习错题。Local chess review, highlights and practice.",
   "action": {
     "default_icon": {
@@ -22,9 +22,11 @@
   "content_scripts": [
     {
       "matches": [
-        "https://www.duolingo.cn/chess-matches*"
+        "https://www.duolingo.cn/chess-matches*",
+        "https://www.duolingo.com/chess-matches*"
       ],
       "js": [
+        "sites.js",
         "history-reader.js"
       ],
       "run_at": "document_idle"

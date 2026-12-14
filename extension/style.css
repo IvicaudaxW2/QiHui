@@ -2698,3 +2698,33 @@ html:lang(en) .bar {
     font-size: 13px;
   }
 }
+
+.siteRow, #globalOpt {
+  font-size: 14px;
+  color: #355332;
+}
+.siteRow {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0 16px;
+  font-weight: 650;
+}
+#site {
+  border-radius: 12px;
+  border: 1.5px solid #d5e6ca;
+  background: #f7fbf4;
+  padding: 8px 10px;
+  max-width: 100%;
+}
+.siteRow a, #globalOpt a { color: #416737; text-underline-offset: 3px; }
+#globalOpt {
+  padding: 14px 16px;
+  background: #f6f9f2;
+  line-height: 1.55;
+  border-left: 4px solid #98c47d;
+  border-radius: 5px 12px 12px 5px;
+}
+#globalOpt label { display: block; font-weight: 650; margin-top: 8px; }
+#cloud input[type=checkbox] { accent-color: #476f37; }

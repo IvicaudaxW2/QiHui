@@ -1,8 +1,8 @@
 // Compatibility notes in SOURCES.md. Restricted to the signed-in user's history page.
 // The browser supplies its normal same-origin session. Do not copy headers, cookies or user IDs.
 ;(() => {
-  const page = () =>
-    location.origin === 'https://www.duolingo.cn' && /^\/chess-matches\/?$/.test(location.pathname)
+  const site = qiSites.identify(location.href)
+  const page = () => site && qiSites.identify(location.href) === site
   if (!page()) return
   function ownList() {
     for (const entry of performance.getEntriesByType('resource').reverse()) {
@@ -20,6 +20,7 @@
       redirect: 'error',
       signal: AbortSignal.timeout(38000),
     })
+    if (!page()) throw Error('离开了对战记录页')
     if (!resp.ok) throw Error('多邻国返回 ' + resp.status + '，已停止读取')
     if (!resp.headers.get('content-type')?.includes('json')) throw Error('未返回棋谱数据，请确认登录状态')
     return resp.json()
@@ -31,27 +32,26 @@
     base,
     active = false
   async function rowKey(row) {
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(base + '/' + row.matchId))
+    const hash = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode((site === 'cn' ? '' : location.origin) + base + '/' + row.matchId),
+    )
     const key = Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('')
     return key
   }
   async function handle(msg) {
     if (!page()) throw Error('请重新打开对战记录页')
     if (msg.type === 'list') {
+      items = []
+      base = undefined
       for (let i = 0; i < 30 && !ownList(); i++) await new Promise((r) => setTimeout(r, 350))
       base = ownList()
       if (!base) {
-        const text = document.body?.innerText || ''
-        if (!page() || (/登录|注册|Log in|Sign in/i.test(text) && !text.includes('对战记录')))
-          throw Error('对战记录页尚未登录，请在此测试窗口登录多邻国中国站。')
-        throw Error(
-          text.includes('对战记录')
-            ? '对战记录页已显示，未识别到棋谱列表。'
-            : '中国站未加载对战记录页，请检查登录或网络。',
-        )
+        throw Error('未识别到对战记录。请在所选站点登录，打开对战记录页后重试。')
       }
       const res = await read(base + '?matchesLimit=100')
-      if (!Array.isArray(res.matchHistory)) throw Error('中国站返回的列表格式有变化')
+      if (!Array.isArray(res.matchHistory)) throw Error('所选站点返回的列表格式有变化')
+      if (!page() || ownList() !== base) throw Error('会话或对局列表已变化')
       const seen = new Set()
       const rows = res.matchHistory.slice(0, 100)
       items = rows.filter((m) => {
@@ -100,7 +100,7 @@
           }
         }),
       )
-      return { entries, version: 8, count: items.length, available: res.matchHistory.length }
+      return { entries, version: 9, count: items.length, available: res.matchHistory.length }
     }
     if (msg.type !== 'game' || !Number.isInteger(msg.i) || !items[msg.i] || ownList() !== base)
       throw Error('会话或对局列表已变化')
@@ -112,6 +112,7 @@
     )
       return { skip: '未结束' }
     const response = await read(base + '/' + encodeURIComponent(row.matchId))
+    if (!page() || ownList() !== base) throw Error('会话或对局列表已变化')
     const g = response.match ?? response
     if (g.matchId != null && String(g.matchId) !== String(row.matchId)) return { skip: '编号不一致' }
     if ((!ended(row) && !ended(g)) || g.isCompleted === false || g.isFinished === false)
@@ -165,12 +166,13 @@
   chrome.runtime.onMessage.addListener((msg, sender, done) => {
     if (
       sender.id !== chrome.runtime.id ||
-      !sender.url?.startsWith(chrome.runtime.getURL('index.html')) ||
+      sender.url?.split(/[?#]/)[0] !== chrome.runtime.getURL('index.html') ||
+      msg?.site !== site ||
       !['list', 'game', 'ready'].includes(msg?.type)
     )
       return
     if (msg.type === 'ready') {
-      done({ ready: page() })
+      done({ ready: !!page(), site })
       return
     }
     if (active) {
@@ -186,15 +188,14 @@
     return true
   })
   const button = document.createElement('button')
-  button.textContent = '棋回 · Sync'
+  button.textContent = site === 'cn' ? '棋回 · Sync' : 'QiHui · Review'
   button.style.cssText =
     'position:fixed;right:24px;bottom:30px;background:#11584e;color:white;font:600 16px system-ui;border:none;border-radius:12px;padding:14px 20px;box-shadow:0 3px 12px #183d3629;cursor:pointer;z-index:2000'
   button.onclick = (e) => {
-    if (e.isTrusted && page() && document.body.innerText.includes('对战记录'))
-      chrome.runtime.sendMessage({ type: 'review' })
+    if (e.isTrusted && page()) chrome.runtime.sendMessage({ type: 'review' })
   }
   function update() {
-    button.hidden = !page() || !document.body.innerText.includes('对战记录')
+    button.hidden = !page()
   }
   update()
   document.body.append(button)
