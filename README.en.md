@@ -6,6 +6,22 @@
 
 Review your Duolingo chess games in Chrome. Play on your phone, then open QiHui on your computer to see your stats, replay a game, and practice the moves you missed.
 
+**[Download QiHui v0.5.0 for Chrome (ZIP)](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.5.0/QiHui-v0.5.0-Chrome.zip)** · [Latest release](https://github.com/IvicaudaxW2/QiHui/releases/latest)
+
+## Install in Chrome
+
+The ZIP includes Stockfish. No Node.js setup is required.
+
+1. Extract `QiHui-v0.5.0-Chrome.zip` to a permanent folder. Keep the folder in place after installation.
+2. Open `chrome://extensions` in Chrome. Turn on **Developer mode** and click **Load unpacked**.
+3. Select the folder that contains **`manifest.json`**. Pin **棋回 · QiHui** in the Extensions menu, then click the green rook.
+
+You can try **Practice → Examples** without signing in.
+
+If you used **Code → Download ZIP**, you have the source code. Follow the [build instructions](docs/development.md), then load the `extension/` folder.
+
+## What you can do
+
 - **Check for new games.** Choose Duolingo China or International (experimental, permission required). With automatic checks on, QiHui looks for new games each time you open it and reuses earlier analyses.
 - **Jump straight to a mistake.** Click a marker to watch your move and your opponent’s reply. The board rewinds and shows what you could have played instead.
 - **See why a move works.** Why does a rook check let the king escape when a queen check would be mate? Look just above the board.
@@ -16,18 +32,6 @@ Review your Duolingo chess games in Chrome. Play on your phone, then open QiHui 
   <img src="docs/images/replay-en.png" width="48%" alt="Replay of a sample game. White pushed a pawn and missed mate in one. The timeline marks the mistake and a later highlight.">
   <img src="docs/images/practice-en.png" width="48%" alt="The same position before the pawn move. A hint circles the white queen without revealing where to move it.">
 </p>
-
-## Install
-
-1. Install [Node.js LTS](https://nodejs.org/) (version 20 or later). On the repository page, click **Code → Download ZIP** and extract it to a permanent folder.
-2. On Windows, double-click **`setup.cmd`** and wait for setup to finish. On other systems, run the two commands below in the folder containing `package.json`.
-3. Open `chrome://extensions` in Chrome. Turn on **Developer mode**, click **Load unpacked**, and select the **`extension` folder** inside the project.
-4. Open Chrome’s Extensions menu and pin **棋回 · QiHui**. Click the green rook. The button in the top right switches between English and Chinese.
-
-```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build
-```
 
 ## How to use QiHui
 
@@ -68,7 +72,7 @@ You can also start with **Practice → Examples**. To use your own PGN, click **
 
 **Does the commentary come from Duolingo?** No. QiHui uses Stockfish on your computer to explain each position. It suggests one move, though others may be just as good.
 
-**How do I keep my games when I update?** Keep the same installation folder, update the source files, repeat step 2, and click **Reload** on Chrome’s extensions page. Uninstalling QiHui may erase your local records.
+**How do I update and keep my games?** Download the Chrome ZIP from the [latest release](https://github.com/IvicaudaxW2/QiHui/releases/latest). Extract it and copy its contents into the folder you originally loaded, replacing the old files. If you built from source, that folder is usually `extension/`. In the same Chrome profile, open `chrome://extensions` and click **Reload** on QiHui. Uninstalling QiHui may erase your local records.
 
 ---
 

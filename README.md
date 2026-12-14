@@ -7,6 +7,22 @@
 多邻国国际象棋课程复盘插件。
 手机上下完棋，电脑上打开 Chrome，回看对局、统计和找出失误，单独练失误。
 
+**[下载棋回 v0.5.0 Chrome 安装包（ZIP）](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.5.0/QiHui-v0.5.0-Chrome.zip)** · [查看最新版本](https://github.com/IvicaudaxW2/QiHui/releases/latest)
+
+## 安装到 Chrome
+
+安装包已包含 Stockfish 棋力分析引擎，无需安装 Node.js。
+
+1. 把上面的 `QiHui-v0.5.0-Chrome.zip` 解压到固定目录。安装后请保留这个文件夹。
+2. 在 Chrome 地址栏输入 `chrome://extensions`，打开「开发者模式」，点「加载已解压的扩展程序」。部分版本叫「加载未打包的扩展程序」。
+3. 选择**直接包含 `manifest.json` 的文件夹**。点浏览器右上角的拼图，固定「棋回 · QiHui」，再点绿色棋车打开。
+
+装好后可以直接点 **错题本 → 示例题**，无需登录。
+
+如果你下载的是 **Code → Download ZIP**，拿到的是源码。请按[开发与测试](docs/development.md)里的步骤构建，再加载 `extension/` 文件夹。
+
+## 棋回能做什么
+
 - **不用逐局导入。** 开启自动检查后，每次打开插件都会检查所选站点的新对局，已分析过的棋局会复用本地结果。
 - **不用从头看整盘。** 点一个失误标记，连看自己的走法和对手的回应。棋盘会自动退回原位，再演示建议走法。
 - **知道好在哪、错在哪。** 讲解就在棋盘上方。比如同样是将军，为什么用车对方能逃，换成后就能将杀。
@@ -17,18 +33,6 @@
   <img src="docs/images/replay-zh.png" width="48%" alt="示例局回放。白棋推兵错过一步将杀，进度条标出了失误和后来的亮点。">
   <img src="docs/images/practice-zh.png" width="48%" alt="回到推兵前的同一局面。点击给点提示后，棋盘圈出白后，留给你自己找落点。">
 </p>
-
-## 安装
-
-1. 安装 [Node.js LTS](https://nodejs.org/)（20 或更新版本）。在本页点 **Code → Download ZIP**，解压到固定目录。
-2. Windows 双击 **`setup.cmd`**，等待依赖下载和校验完成。其他系统在解压后的根目录运行下方两条命令。
-3. 在 Chrome 地址栏输入 `chrome://extensions`，打开「开发者模式」，点「加载已解压的扩展程序」，选择 **`extension` 文件夹**。
-4. 在扩展菜单里固定「棋回 · QiHui」。点击绿色棋车打开插件，右上角可以切换语言。
-
-```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build
-```
 
 ## 怎么用
 
@@ -69,7 +73,7 @@ npm run build
 
 **这些评语是多邻国官方的吗？** 评语由棋回根据本机 Stockfish 分析生成。建议走法只展示一种，其他好棋也可能成立。
 
-**更新会丢记录吗？** 建议保留原安装目录，更新源码后重新运行安装步骤 2，在扩展管理页点「重新加载」。卸载插件可能清除本机记录。
+**怎么更新才能保留棋谱和错题？** 从[最新版本](https://github.com/IvicaudaxW2/QiHui/releases/latest)下载文件名以 `-Chrome.zip` 结尾的安装包。解压后，把里面的文件复制到原来加载的目录，覆盖同名文件。之前用源码安装的，通常就是项目里的 `extension/` 文件夹。用原来的 Chrome 配置文件打开 `chrome://extensions`，在棋回卡片上点「重新加载」。请勿先卸载，卸载可能清除本机记录。
 
 ---
 
