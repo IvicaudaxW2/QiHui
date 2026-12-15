@@ -1,4 +1,5 @@
 import { en, tr, localizePage, statusMessage, pieceName, sideName, resultName, band } from './language.mjs'
+import { setupSound, silence, playSound } from './sound.mjs'
 import { questionTitle } from './english.mjs'
 import {
   gameName,
@@ -24,6 +25,7 @@ if (!localStorage.getItem('qh.site')) {
 }
 if (!localStorage.getItem('qh.lang')) localStorage.setItem('qh.lang', en ? 'en' : 'zh')
 localizePage()
+setupSound(document.getElementById('sound'), tr)
 if (!localStorage.getItem(storageKey('archive'))) document.getElementById('guide').open = true
 let viewing = false
 function paintPlayback(fen, step, first, g) {
@@ -121,6 +123,7 @@ function feedback(title, note, type = '') {
 }
 let studyMotion = []
 function cancelStudy() {
+  silence()
   clearMate()
   for (const a of studyMotion) a.cancel()
   studyMotion = []
@@ -156,6 +159,7 @@ async function finish(uci, reveal) {
   marked = [m.from, m.to]
   draw()
   shatter(m, Chess)
+  if (!reveal) playSound('correct', m.san.endsWith('#') ? .65 : .16)
   const guard = lesson(Chess, q).guard
   if (guard && uci === q.answer) point(guard)
   $('board')
@@ -172,6 +176,7 @@ function pick(sq) {
   if (!sel) return
   let valid = game.moves({ square: sel, verbose: true }).filter((m) => m.to === sq)
   if (!valid.length) {
+    playSound('retry')
     feedback(
       tr('这一步不符合棋规', 'Illegal move'),
       tr('可走的位置已用圆点或圆圈标出。', 'Dots and rings mark legal destinations.'),
@@ -190,6 +195,7 @@ function pick(sq) {
   const move = valid[0],
     uci = coords(move)
   if (uci === cur.answer || move.san.endsWith('#')) return finish(uci, false)
+  playSound('retry')
   if (!assisted) record(false)
   assisted = true
   feedback(

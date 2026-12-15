@@ -7,7 +7,7 @@
 多邻国国际象棋课程复盘插件。
 手机上下完棋，电脑上打开 Chrome，回看对局、统计和找出失误，单独练失误。
 
-**[下载棋回 v0.5.0 Chrome 安装包（ZIP）](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.5.0/QiHui-v0.5.0-Chrome.zip)** · [查看最新版本](https://github.com/IvicaudaxW2/QiHui/releases/latest)
+**[下载棋回 v0.6.0 Chrome 安装包（ZIP）](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.6.0/QiHui-v0.6.0-Chrome.zip)** · [查看最新版本](https://github.com/IvicaudaxW2/QiHui/releases/latest)
 
 > **同步手机对局前，请在电脑上登录多邻国。** 用装了棋回的 Chrome 打开多邻国网站，登录手机下棋时用的同一个账号。只在手机上登录还不能同步。练示例题和导入 PGN 不用登录。
 
@@ -15,13 +15,15 @@
 
 安装包已包含 Stockfish 棋力分析引擎，无需安装 Node.js。
 
-1. 把上面的 `QiHui-v0.5.0-Chrome.zip` 解压到固定目录。安装后请保留这个文件夹。
+1. 把上面的 `QiHui-v0.6.0-Chrome.zip` 解压到固定目录。安装后请保留这个文件夹。
 2. 在 Chrome 地址栏输入 `chrome://extensions`，打开「开发者模式」，点「加载已解压的扩展程序」。部分版本叫「加载未打包的扩展程序」。
 3. 选择**直接包含 `manifest.json` 的文件夹**。点浏览器右上角的拼图，固定「棋回 · QiHui」，再点绿色棋车打开。
 
 **第一次同步**　打开 **我的总结 → 对局来源**，选好站点，点 **打开对战记录**。在多邻国网页上看到自己的对局后，回到棋回点 **检查新对局**。首次分析时请保留棋回标签页。
 
 装好后可以直接点 **错题本 → 示例题**，无需登录。
+
+**音效**　回放和练习时，落子、吃子和将杀都有不同的声音。点右上角的小喇叭可以静音，下次打开仍会保留设置。
 
 如果你下载的是 **Code → Download ZIP**，拿到的是源码。请按[开发与测试](docs/development.md)里的步骤构建，再加载 `extension/` 文件夹。
 

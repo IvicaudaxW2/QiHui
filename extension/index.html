@@ -1,5 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>棋回 · 我的关键回合</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="top"><div class="logo"><img src="icons/64.png" width="36" height="36" alt=""><span id="zhBrand">棋回</span><img id="wordmark" src="icons/wordmark.svg" width="77" alt="QiHui" hidden></div><nav><button id="practice" >错题本</button><button id="review">我的总结</button><button id="watch">看回放</button><button id="history" hidden>对战记录</button></nav><button class="primary" id="add">其他棋谱</button><button id="language" type="button" aria-label="选择语言">English</button></div></header>
+<body><header><div class="top"><div class="logo"><img src="icons/64.png" width="36" height="36" alt=""><span id="zhBrand">棋回</span><img id="wordmark" src="icons/wordmark.svg" width="77" alt="QiHui" hidden></div><nav><button id="practice" >错题本</button><button id="review">我的总结</button><button id="watch">看回放</button><button id="history" hidden>对战记录</button></nav><button class="primary" id="add">其他棋谱</button>
+<div class="preferences">
+<button id="sound" type="button" aria-label="棋局音效" aria-pressed="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
+    <path class="waves" d="M16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>
+    <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+  </svg>
+</button>
+<button id="language" type="button" aria-label="选择语言">English</button>
+</div></div></header>
 <main>
 <section id="cloud" hidden><div class="line"><h1>我的总结</h1><button id="pull" class="primary">检查新对局</button></div><div class="siteRow">
 <label for="site" id="siteLabel">对局来源</label>

@@ -18,6 +18,7 @@ The build verifies SHA-256 digests and copies five files into the ignored `exten
 | history-reader.js, sync.mjs | Optional personal history, replay validation and incremental caching |
 | evaluator.mjs, judge.mjs | UCI searches and personalized decisions |
 | core.mjs, player.mjs, art.mjs | Chess rules adapter, replay, board and original artwork |
+| sound.mjs, sounds/ | Local audio, output timing and [recording credits](../SOURCES.md) |
 | language.mjs, english.mjs | Localized UI, move explanations and English coaching |
 | index.html, style.css, app.mjs | Review, practice and preferences |
 

@@ -1,3 +1,4 @@
+import { landingKind, playSound, silence } from './sound.mjs'
 import { en, tr, pieceName, sideName, resultName, band, kindName } from './language.mjs'
 import { moveEN, coachEN, themeEN, historyEN, starEN, suggestEN, questionTitle } from './english.mjs'
 // Descriptions describe legal moves and local practice choices. No official review text.
@@ -115,6 +116,33 @@ const square = (s) => document.querySelector('#board [data-cell="' + s + '"]')
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export function point(s) {
   square(s)?.classList.add('look')
+}
+// Follow the moving piece's animation clock, including pauses and speed changes.
+// Only the primary piece owns the sound, even when both king and rook move.
+const pausedLandings = new WeakMap()
+function soundOnLanding(animation, move, contact) {
+  let scheduled = false, done = false
+  function tick() {
+    if (done || animation.playState === 'idle') return
+    if (animation.playState === 'paused') {
+      // stop() cancels queued sounds. Re-arm only if contact is still ahead.
+      if (animation.currentTime >= contact) return
+      scheduled = false
+      pausedLandings.set(animation, tick)
+      return
+    }
+    const remaining = contact - animation.currentTime
+    if (!scheduled && remaining <= 270) {
+      const frameAge = Math.max(0, performance.now() - document.timeline.currentTime)
+      const delay = Math.max(0, remaining - frameAge) / 1000
+      scheduled = playSound(landingKind(move), delay)
+      if (scheduled && move.san.endsWith('+')) playSound('check', delay)
+    }
+    if (remaining > 0) requestAnimationFrame(tick)
+    else done = true
+  }
+  animation.finished.then(tick, () => {})
+  requestAnimationFrame(tick)
 }
 // Animate on the old board. A captured piece stays visible until the moving piece lands.
 // Keyframed takeoff, travel, landing. Keep the centre of the moving piece
@@ -248,6 +276,8 @@ export function glide(m, reverse, rate = 1) {
         }
     }
   }
+  // Captured pieces start to tip at 70%. The ordinary landing ring peaks at 84%.
+  if (!reverse && animations.length) soundOnLanding(animations[0], m, duration * (still ? 1 : m.captured ? .71 : .79))
   return animations
 }
 
@@ -302,6 +332,7 @@ export function shatter(m, Chess) {
     icon = cell?.querySelector('svg')
   if (!icon) return
   cell.classList.remove('check')
+  playSound('mate', .1)
   const layer = document.createElement('span')
   layer.className = 'mateStage'
   layer.setAttribute('aria-hidden', 'true')
@@ -1796,6 +1827,7 @@ export function attachPlayer({
   on('fromWhole', () => example('reference'))
 
   function cancel() {
+    silence()
     clearTimeout(timer)
     version++
     for (const a of anims) a.cancel()
@@ -1816,6 +1848,7 @@ export function attachPlayer({
     el('togglePlay').setAttribute('aria-pressed', String(playing))
   }
   function stop() {
+    if (pending !== null) silence()
     playing = false
     clearTimeout(timer)
     for (const a of anims) a.pause()
@@ -2090,7 +2123,11 @@ export function attachPlayer({
     if (!clip() && paired !== null && (last() || k >= paired + 2)) paired = null
     playing = true
     if (pending !== null) {
-      for (const a of anims) a.play()
+      for (const a of anims) {
+        a.play()
+        pausedLandings.get(a)?.()
+        pausedLandings.delete(a)
+      }
       button()
       return
     }

@@ -6,7 +6,7 @@
 
 Review your Duolingo chess games in Chrome. Play on your phone, then open QiHui on your computer to see your stats, replay a game, and practice the moves you missed.
 
-**[Download QiHui v0.5.0 for Chrome (ZIP)](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.5.0/QiHui-v0.5.0-Chrome.zip)** · [Latest release](https://github.com/IvicaudaxW2/QiHui/releases/latest)
+**[Download QiHui v0.6.0 for Chrome (ZIP)](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.6.0/QiHui-v0.6.0-Chrome.zip)** · [Latest release](https://github.com/IvicaudaxW2/QiHui/releases/latest)
 
 > **To sync games from your phone, sign in to Duolingo on your computer.** Use the same Duolingo account you play with on your phone and the Chrome profile where you installed QiHui. Signing in on your phone alone won’t sync your games. Examples and PGN analysis work without signing in.
 
@@ -14,13 +14,15 @@ Review your Duolingo chess games in Chrome. Play on your phone, then open QiHui 
 
 The ZIP includes Stockfish. No Node.js setup is required.
 
-1. Extract `QiHui-v0.5.0-Chrome.zip` to a permanent folder. Keep the folder in place after installation.
+1. Extract `QiHui-v0.6.0-Chrome.zip` to a permanent folder. Keep the folder in place after installation.
 2. Open `chrome://extensions` in Chrome. Turn on **Developer mode** and click **Load unpacked**.
 3. Select the folder that contains **`manifest.json`**. Pin **棋回 · QiHui** in the Extensions menu, then click the green rook.
 
 **First sync** · Go to **Review → Game source**, choose your site, and click **Open match history**. Once you can see your games on Duolingo, return to QiHui and click **Check for games**. Leave the tab open while it analyzes your games.
 
 You can try **Practice → Examples** without signing in.
+
+**Sound** · Moves, captures and checkmate have distinct sounds in replays and practice. Click the speaker in the top right to mute them. QiHui remembers your choice.
 
 If you used **Code → Download ZIP**, you have the source code. Follow the [build instructions](docs/development.md), then load the `extension/` folder.
 
