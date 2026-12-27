@@ -20,7 +20,7 @@ v0.9.2 · 2026-12-28
 
 可在「我的总结 → 同步设置与帮助」关闭同步。关闭同步不会清除已保存的内容。移除扩展会删除浏览器内的扩展数据，包括升级前副本。操作前请先备份。单局 PGN 不加密，包含走法、颜色和结果。下载文件、剪贴板内容需由自己另行管理。移除扩展不影响多邻国账号。
 
-**用途限制**　只用于用户可见的复盘、练习、存档和设置。不会出售数据或用于广告、信用评估、训练共享模型。从 Chrome API 获得的信息只用于上述功能。参见 [Chrome 网上应用店用户数据政策](https://developer.chrome.com/docs/webstore/program-policies/policies) 中的有限使用要求。
+**用途限制**　数据只用于用户可见的复盘、练习、存档和设置。不会出售数据或用于广告、信用评估、训练共享模型。棋回使用和传输用户数据时遵守 [Chrome 网上应用店用户数据政策](https://developer.chrome.com/docs/webstore/program-policies/policies) 中的有限使用要求，包括通过 Chrome API 获取的信息。
 
 ## English
 
@@ -38,6 +38,6 @@ On request, or when opening the extension after enabling automatic checks, QiHui
 
 **Backup and removal**　Downloads of current and pre-upgrade records require a separate password of at least 12 characters. QiHui derives a key using PBKDF2-SHA256 with 600,000 iterations and encrypts the file with AES-256-GCM. It does not save the password or recover lost passwords. Older plain JSON files can still be imported. Their original files remain unchanged. Backups contain local PGN games, all saved site accounts, digests, analysis, progress and settings. They exclude sign-in data, permission acknowledgments and automatic checks. Only restore trusted files. Restoring replaces all notebooks and turns off sync. If the replacement commits before a settings update is interrupted, the next launch finishes the restore. Migration removes old records from active storage but does not guarantee erasure of disk remnants. When upgrading an existing library, one separate pre-upgrade snapshot stays in IndexedDB for download from Backup & restore, including after a regular restore. Turn off sync under Review → Sync settings & help. Removing the extension deletes its local data including that snapshot. Back up first. Exported PGNs are plain text and contain moves, side and result. Manage downloads and clipboard contents separately.
 
-Data is used only for visible review, practice, storage and settings. It is not sold or used for ads, credit decisions or shared model training. Information obtained through Chrome APIs is used only for the features above. See the Limited Use section of the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies).
+Data is used only for visible review, practice, storage and settings. It is not sold or used for ads, credit decisions or shared model training. QiHui’s use and transfer of user data, including information received through Chrome APIs, adhere to the Limited Use requirements of the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies).
 
 [联系 / Contact](https://github.com/IvicaudaxW2/QiHui/issues) · 公开反馈请勿附上账号、私人棋谱或备份。Please omit private information, games and backups from public reports.
