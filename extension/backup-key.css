@@ -1,0 +1,12 @@
+/* Keep hidden workflow steps hidden even when the regular controls use flex. */
+#backups :is(#backupButtons,#backupKeyPanel,#backupKeyPanel label,#restorePreview)[hidden] {display:none}
+#backupKeyPanel {margin-block-start:18px}
+#backupKeyPanel #backupHint {margin-block:5px 12px;color:#466457;font-size:14px}
+#backupKeyPanel label {display:grid;gap:4px;margin-block:12px;font-size:14px;font-weight:650}
+#backupKeyPanel input {box-sizing:border-box;min-width:0;width:100%;padding:10px 12px;border:1px solid #9bb7a6;border-radius:10px;color:#193e35;background:white;font:inherit;font-size:16px;direction:ltr}
+#backupKeyPanel input:focus-visible {outline:2px solid #246449;outline-offset:2px}
+#backupKeyPanel div {display:flex;flex-wrap:wrap;gap:8px;margin-block-start:16px}
+#backupKeyPanel #applyBackupKey {background:#164f42;color:white}
+#backupKeyPanel #cancelBackupKey {background:#eef4ed;color:#174e40}
+#backups :is(button,label,p) {overflow-wrap:anywhere}
+#pgnActions small {font-size:13px;font-weight:400;color:#466457}

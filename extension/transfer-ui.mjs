@@ -1,8 +1,9 @@
 import {tag} from './locale-settings.mjs'
 import {lang,translate} from './language.mjs'
 import {sheet} from './quiet.mjs'
-import {limit, encode, decode, snapshot, stats, download, toPGN} from './transfer.mjs'
-import {originalRecords,restoreOnce} from './journal-db.mjs'
+import {snapshot,stats,download,toPGN} from './transfer.mjs'
+import {fileLimit,isLegacy,encode,decode} from './backup-crypto.mjs'
+import {originalRecords,restoreOnce,vaultStore,refreshVault} from './journal-db.mjs'
 
 const t=(zh,en,es)=>({zh,en,es,es_419:es})[lang]??translate(en)
 const el=(tag,text,id)=>{
@@ -33,17 +34,17 @@ export function exportActions(game,number) {
       note.textContent=t('请查看浏览器下载记录','Check your downloads','Revisa tus descargas')
     } catch { note.textContent=t('棋谱未通过校验','Invalid game','Partida no válida') }
   })
-  box.append(copy,save,note)
+  const plain=el('small',t('PGN 是未加密的棋谱。','PGN is plain text.','El PGN es texto sin cifrar.'))
+  box.append(copy,save,plain,note)
   return box
 }
 
 export function mountBackup(busy) {
   const title=t('备份与恢复','Backup & restore','Copia y restauración')
   const dialog=sheet('backups',title)
-  const info=el('p',t('本机 PGN 和两个站点所有账号的棋局、错题、进度和偏好都在同一个文件里。文件未加密，请妥善保管。',
-    'Both sites, games, puzzles, progress and preferences in one unencrypted file. Keep it private.',
-    'Un archivo sin cifrar con las partidas, los ejercicios, el progreso y las preferencias de ambos sitios. Guárdalo en privado.'))
-  if(lang!=='zh')info.textContent=t('','Local PGN','PGN local')+' · '+info.textContent
+  const info=el('p',t('用密码加密本机 PGN、两站所有账号的棋局、错题、进度和偏好。',
+    'Password-protect your local PGNs, games from all accounts on both sites, puzzles, progress and settings.',
+    'Protege con contraseña tus PGN, las partidas de todas las cuentas de ambos sitios, los ejercicios, el progreso y los ajustes.'))
   const status=el('p','','backupStatus')
   status.setAttribute('role','status')
   const preview=el('section','','restorePreview')
@@ -51,32 +52,21 @@ export function mountBackup(busy) {
   input.type='file'
   input.accept='.json,application/json'
   input.hidden=true
-  let pending=null, saving=false, revision=0
+  let pending=null, saving=false, revision=0, selected=null, mode=null
+  const active=id=>id===revision&&dialog.open
   const enter=button('backupOpen',title,()=>{
     reset()
     dialog.showModal()
   })
   document.getElementById('cloud').append(enter)
-  const save=button('saveBackup',t('下载备份','Download backup','Descargar copia'),async()=>{
-    if(saving||busy())return wait()
-    save.disabled=true
-    const id=revision
-    try {
-      const now=new Date().toISOString().replaceAll(':','-').slice(0,19)
-      const file=await encode(snapshot(localStorage))
-      if(id!==revision||!dialog.open)return
-      download(file,'QiHui-'+now+'.json','application/json')
-      status.textContent=t('请在下载记录中确认文件已保存。','Check your downloads to confirm the file was saved.','Comprueba que se guardó el archivo en Descargas.')
-    } catch {status.textContent=t('无法生成完整备份。请保留本机记录，检查存储和棋谱。','Cannot create a complete backup. Keep your data and check storage and games.','No se pudo crear una copia completa. Conserva los datos y revisa el almacenamiento y las partidas.')}
-    finally {save.disabled=false}
-  })
+  const save=button('saveBackup',t('下载备份','Download backup','Descargar copia'),()=>ask('save'))
   save.className='primary'
   const choose=button('chooseBackup',t('选择备份文件','Choose backup','Elegir copia'),()=>{
-    if(busy())return wait()
+    if(busy()||saving)return wait()
     reset()
     input.click()
   })
-  const cancel=button('cancelBackup',t('取消','Cancel','Cancelar'),()=>reset())
+  const cancel=button('cancelBackup',t('取消','Cancel','Cancelar'),()=>{reset();choose.focus()})
   const confirm=button('restoreBackup',t('替换并恢复','Replace and restore','Reemplazar y restaurar'),restore)
   const consent=el('input','','confirmBackup')
   consent.type='checkbox'
@@ -87,23 +77,118 @@ export function mountBackup(busy) {
   actions.append(save,choose)
   originalRecords().then(before=>{
     if(!before)return
-    const exportOriginal=button('saveOriginal',t('下载升级前备份','Download pre-upgrade backup','Descargar copia anterior a la actualización'),async()=>{
-      try{download(await encode(before),'QiHui-before-0.9.json','application/json')}
-      catch{status.textContent=t('旧记录未通过校验。原始副本仍在本机。','Original records could not be verified. Local copy kept.','Se conserva la copia original sin verificar.')}
-    })
+    const exportOriginal=button('saveOriginal',t('下载升级前备份','Download pre-upgrade backup','Descargar copia anterior a la actualización'),()=>ask('original'))
     actions.append(exportOriginal)
   }).catch(()=>{})
-  dialog.append(info,actions,input,preview,status)
+  const keyPanel=el('section','','backupKeyPanel')
+  keyPanel.hidden=true
+  const keyTitle=el('strong'), hint=el('p','','backupHint')
+  function passwordField(id,caption){
+    const field=el('input','',id)
+    field.type='password'
+    field.autocomplete='new-password'
+    field.spellcheck=false
+    field.setAttribute('aria-describedby',hint.id)
+    const label=el('label',caption)
+    label.append(field)
+    return {field,label}
+  }
+  const first=passwordField('backupPassword',t('备份密码','Backup password','Contraseña de la copia'))
+  const repeat=passwordField('backupRepeat',t('再输一次','Confirm password','Confirmar contraseña'))
+  const submit=button('applyBackupKey','',applyKey)
+  const back=button('cancelBackupKey',cancel.textContent,()=>{
+    const target=mode==='open'?choose:save
+    reset()
+    target.focus()
+  })
+  const keyActions=el('div')
+  keyActions.append(submit,back)
+  keyPanel.append(keyTitle,hint,first.label,repeat.label,keyActions)
+  keyPanel.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.isComposing&&e.target.type==='password'){
+      e.preventDefault()
+      if(e.target===first.field&&mode!=='open')repeat.field.focus()
+      else submit.click()
+    }
+  })
+  dialog.append(info,actions,input,keyPanel,preview,status)
   const wait=()=>{status.textContent=t('请等当前分析或同步完成。','Wait for the current task to finish.','Espera a que termine la tarea.')}
   function reset(){
     revision++
     input.value=''
+    selected=null
+    mode=null
+    first.field.value=repeat.field.value=''
+    first.field.disabled=repeat.field.disabled=false
+    keyPanel.hidden=true
+    actions.hidden=false
+    submit.disabled=false
     pending=null
     consent.checked=false
     confirm.disabled=true
     preview.replaceChildren()
     preview.hidden=true
     status.textContent=''
+  }
+  function ask(kind,text=null){
+    if(saving||busy())return wait()
+    reset()
+    mode=kind
+    selected=text
+    const opening=kind==='open'
+    keyTitle.textContent=opening?t('打开加密备份','Open encrypted backup','Abrir copia cifrada'):
+      kind==='original'?t('加密升级前的副本','Protect the pre-upgrade copy','Cifrar la copia anterior a la actualización'):
+      t('加密当前棋库','Protect your current libraries','Cifrar las bibliotecas actuales')
+    hint.textContent=opening?
+      t('输入下载这份备份时设置的密码。','Enter the password you set when saving this file.','Escribe la contraseña que elegiste al guardar este archivo.'):
+      t('请设置至少 12 个字符的独立密码。棋回不保存密码，忘记后无法恢复此文件。',
+        'Use a separate password of at least 12 characters. QiHui cannot recover a forgotten password.',
+        'Elige una contraseña distinta de al menos 12 caracteres. Si la olvidas, no podrás recuperar la copia.')
+    first.field.autocomplete=opening?'off':'new-password'
+    repeat.label.hidden=opening
+    submit.textContent=opening?t('解锁并预览','Unlock and preview','Desbloquear y revisar'):
+      t('加密并下载','Encrypt and download','Cifrar y descargar')
+    actions.hidden=true
+    keyPanel.hidden=false
+    first.field.focus()
+  }
+  async function applyKey(){
+    if(!mode||submit.disabled)return
+    if(saving||busy())return wait()
+    const id=revision,kind=mode
+    const password=first.field.value,confirmation=repeat.field.value
+    first.field.value=repeat.field.value=''
+    first.field.disabled=repeat.field.disabled=true
+    submit.disabled=true
+    status.textContent=kind==='open'?t('正在解锁…','Unlocking…','Desbloqueando…'):
+      t('正在加密…','Encrypting…','Cifrando…')
+    try {
+      if(kind==='open'){
+        const parsed=await decode(selected,password)
+        if(active(id))await showPreview(parsed,id)
+        return
+      }
+      await refreshVault()
+      if(!active(id))return
+      const data=kind==='original'?await originalRecords():snapshot(vaultStore)
+      if(!active(id))return
+      const file=await encode(data,password,confirmation)
+      if(!active(id))return
+      const now=new Date().toISOString().replaceAll(':','-').slice(0,19)
+      download(file,'QiHui-'+(kind==='original'?'before-upgrade-':'')+now+'.json','application/json')
+      reset()
+      status.textContent=t('请在下载记录里确认加密备份已保存。','Check your downloads for the encrypted backup.','Comprueba que se guardó la copia cifrada en Descargas.')
+      save.focus()
+    } catch(e){
+      if(!active(id))return
+      status.textContent=e.message==='password'?
+        t('密码至少 12 个字符，请勿超过 256 个字符。','Use a password of 12 to 256 characters.','Usa de 12 a 256 caracteres.'):
+        e.message==='mismatch'?t('两次输入不同，请重试。','Passwords did not match. Try again.','Las contraseñas no coinciden. Inténtalo de nuevo.'):
+        kind==='open'?t('密码不对或文件损坏。本机数据未改动。','Incorrect password or damaged file. Nothing changed.','Contraseña incorrecta o archivo dañado. No se modificaron los datos.'):
+        t('未能生成加密备份。请检查存储和棋谱。本机数据未改动。','Encrypted backup failed. Check storage and games. Nothing changed.','No se pudo cifrar la copia. Revisa las partidas y el espacio. No se modificaron los datos.')
+      first.field.disabled=repeat.field.disabled=false
+      first.field.focus()
+    } finally {if(active(id))submit.disabled=false}
   }
   dialog.addEventListener('close',reset)
   dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault()})
@@ -118,16 +203,32 @@ export function mountBackup(busy) {
     const id=revision
     if(!file)return
     try {
-      if(file.size>limit)throw Error('limit')
-      const {data,created}=await decode(await file.text())
-      if(id!==revision||!dialog.open)return
-      const local=snapshot(localStorage)
+      if(file.size>fileLimit)throw Error('limit')
+      const text=await file.text()
+      if(!active(id))return
+      if(!isLegacy(text)){ask('open',text);return}
+      const parsed=await decode(text)
+      if(active(id))await showPreview(parsed,id)
+    } catch(e) {
+      if(active(id))status.textContent=e.message==='limit'?
+        t('文件太大。加密备份上限 43 MiB，旧版为 32 MiB。','Maximum file size is 43 MiB encrypted or 32 MiB for legacy files.','El límite es de 43 MiB para copias cifradas y 32 MiB para copias antiguas.'):
+        t('无法读取备份。请检查文件和版本。本机数据未改动。','Check the backup file and version. Nothing changed.','Revisa la copia y la versión. No se modificaron los datos.')
+    }
+  }
+  async function showPreview({data,created,legacy},id){
+      await refreshVault()
+      if(!active(id))return
+      const local=snapshot(vaultStore)
+      const rows=document.createDocumentFragment()
+      if(legacy)rows.append(el('p',t('这是未加密的旧备份。恢复后请重新下载加密备份。',
+        'This older file is unencrypted. Save a new encrypted backup after restoring.',
+        'Esta copia antigua no está cifrada. Guarda otra cifrada después de restaurarla.')))
       const date=el('strong',new Date(created).toLocaleString(tag(lang)))
-      preview.append(date)
-      const labels=['cn','global','pgn']
+      rows.append(date)
+      const labels=new Set(['cn','global','pgn'])
       for(const k of [...Object.keys(local),...Object.keys(data)]){
-        const id=k.match(/^qh\.book\.(cn|global)\.[a-f0-9]{64}/)?.[0]
-        if(id&&!labels.includes(id))labels.push(id)
+        const group=k.match(/^qh\.book\.(cn|global)\.[a-f0-9]{64}/)?.[0]
+        if(group)labels.add(group)
       }
       for(const site of labels){
         const line=el('div')
@@ -139,14 +240,14 @@ export function mountBackup(busy) {
         line.append(el('strong',caption),
           el('small',t('本机　','Here · ','Actual · ')+before),
           el('b',t('备份　','File · ','Copia · ')+totals(data,site)))
-        preview.append(line)
+        rows.append(line)
       }
-      preview.append(el('p',t('先下载本机备份。恢复会替换所有棋库，并关闭两站同步。','Save a local backup first. Automatic checks will be off. Allow international sync again if needed.','Guarda una copia antes. Se desactivará la sincronización automática y tendrás que autorizar el sitio internacional de nuevo.')),label,cancel,confirm)
+      reset()
+      preview.append(rows,el('p',t('先备份本机记录。恢复会替换所有棋库，并关闭两站同步。','Back up first. Restoring replaces all libraries and turns off sync on both sites.','Guarda una copia antes. Se reemplazarán todas las bibliotecas y se desactivará la sincronización de ambos sitios.')),label,cancel,confirm)
       pending={data,baseline:JSON.stringify(local)}
       preview.hidden=false
-    } catch {
-      if(id===revision)status.textContent=t('文件损坏、版本不支持或超过 32 MB。本机数据未改动。','Invalid, unsupported or larger than 32 MB. Nothing changed.','Archivo dañado, incompatible o de más de 32 MB. No se modificaron los datos.')
-    }
+      preview.tabIndex=-1
+      preview.focus()
   }
   async function restore(){
     if(!pending||!consent.checked||saving)return

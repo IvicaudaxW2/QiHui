@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>棋回 · 我的关键回合</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="academy.css"><link rel="stylesheet" href="transfer.css"><link rel="stylesheet" href="phase.css"><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="recurring.css"><link rel="stylesheet" href="round.css"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>棋回 · 我的关键回合</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="academy.css"><link rel="stylesheet" href="transfer.css"><link rel="stylesheet" href="backup-key.css"><link rel="stylesheet" href="phase.css"><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="recurring.css"><link rel="stylesheet" href="round.css"></head>
 <body><header><div class="top"><div class="logo"><img src="icons/64.png" width="36" height="36" alt=""><span id="zhBrand">棋回</span><img id="wordmark" src="icons/wordmark.svg" width="77" alt="QiHui" hidden></div><nav><button id="practice" >错题本</button><button id="review">我的总结</button><button id="watch">看回放</button><button id="history" hidden>对战记录</button></nav><button class="primary" id="add">其他棋谱</button>
 <div class="preferences">
 <button id="sound" type="button" aria-label="棋局音效" aria-pressed="true">
@@ -17,11 +17,14 @@
 <select id="site"><option value="cn">中国站 · duolingo.cn</option><option value="global">国际站 · duolingo.com</option></select>
 <a id="historyLink" target="_blank" rel="noopener noreferrer">打开对战记录 ↗</a>
 </div>
-<div id="globalOpt" hidden>
-<span id="globalWarning"></span> <a id="terms" href="https://www.duolingo.com/terms?wantsPlainInfo=1" target="_blank" rel="noopener noreferrer">服务条款 ↗</a>
-<label><input type="checkbox" id="allowGlobal"> <span id="globalConsent"></span></label>
+<div id="globalOpt" dir="ltr" hidden>
+<strong id="globalWarning"></strong>
+<span id="syncUse"></span>
+<span id="syncScope"></span>
+<span><a id="syncPrivacy" href="https://github.com/IvicaudaxW2/QiHui/blob/main/docs/privacy.md" target="_blank" rel="noopener noreferrer"></a> · <a id="terms" target="_blank" rel="noopener noreferrer"></a></span>
+<label><input type="checkbox" id="allowGlobal" aria-describedby="globalWarning syncUse syncScope" disabled> <span id="globalConsent"></span></label>
 </div>
-<p id="message" role="status">自动检查默认关闭。分析在本机完成，讲解由棋回生成。</p><p class="syncNotice">只在你有权访问并且平台允许时同步本人已结束的对局。手动检查或开启自动检查会连接所选站点，最多读取最近 100 局。</p><label class="autoOpt"><input type="checkbox" id="autoRefresh"> 打开棋回时检查新对局</label> <button id="refreshAll">重新核对全部棋谱</button><details id="guide"><summary>怎样使用棋回？</summary>
+<p id="message" role="status">自动检查默认关闭。分析在本机完成，讲解由棋回生成。</p><p class="syncNotice" id="syncControl" dir="ltr" hidden></p><label class="autoOpt"><input type="checkbox" id="autoRefresh" aria-describedby="syncControl" disabled> 打开棋回时检查新对局</label> <button id="refreshAll">重新核对全部棋谱</button><details id="guide"><summary>怎样使用棋回？</summary>
 <ol>
 <li><strong>先试一道题</strong><p>在「练习」选择「示例题」。先点棋子，再点目标格。卡住时点「提示」。</p></li>
 <li><strong>导入或同步</strong><p>「其他棋谱」可把自己的 PGN 转成练习题。要复盘多邻国对局，请在同一浏览器登录所选站点，再点「检查新对局」。</p></li>

@@ -6,6 +6,7 @@ const node=(tag,id,label)=>{
  if(label)n.textContent=label
  return n
 }
+import {vaultStore,changeVault,openMemo} from './journal-db.mjs'
 export function localIntro(){
  const panel=$('pgnPanel')
  panel.querySelector('p').textContent=tr(
@@ -31,7 +32,7 @@ export function accountMenu(site,slot,allowed,open){
  selector.add(option)
  selector.value=site
  shelf.append($('siteLabel'),selector)
- const store=localStorage
+ const store=vaultStore
  const ids=local?[]:accountNames(store,site)
  if(!local){
    const linked=store.getItem('qh.binding.'+site)
@@ -42,10 +43,10 @@ export function accountMenu(site,slot,allowed,open){
      select.add(new Option(label,String(i)))
    })
    select.value=String(ids.indexOf(slot))
-   select.onchange=()=>{
+   select.onchange=async()=>{
      if($('site').disabled)return
-     try{activate(store,site,ids[Number(select.value)]);history.replaceState(null,'','index.html?site='+site+'#local');location.reload()}
-     catch{select.value=String(ids.indexOf(slot))}
+     try{const choice=ids[Number(select.value)];await changeVault(draft=>activate(draft,site,choice));history.replaceState(null,'','index.html?site='+site+'#local');location.reload()}
+     catch{select.value=String(ids.indexOf(slot));window.dispatchEvent(new Event('qh-error'))}
    }
    if(ids.length>1||linked)shelf.append(select)
  }
@@ -62,11 +63,13 @@ export function accountMenu(site,slot,allowed,open){
    $('message').textContent=''
  }
  if(location.hash==='#imported'){
-   const note=sessionStorage.getItem('qh.imported09')
-   if(note){
+   const sealed=sessionStorage.getItem('qh.imported09')
+   if(sealed){
+     openMemo(sealed).then(note=>{
      const n=node('p','importedReport',note)
      n.setAttribute('role','status')
      shelf.after(n)
+     }).catch(()=>{})
      sessionStorage.removeItem('qh.imported09')
    }
    history.replaceState(null,'',location.pathname+'?site=pgn')
@@ -95,8 +98,8 @@ export function accountMenu(site,slot,allowed,open){
    d.onclose=()=>d.remove()
  }
 }
-export function switchToAccount(site,slot){
- activate(localStorage,site,slot)
+export async function switchToAccount(site,slot){
+ await changeVault(draft=>activate(draft,site,slot))
  history.replaceState(null,'','index.html?site='+site+'#changed');location.reload()
 }
 export function noticeChanged(){

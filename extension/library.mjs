@@ -6,9 +6,9 @@ import {encode,snapshot} from './transfer.mjs'
 
 // A local book never replaces the latest list from a site, or vice versa.
 // Use one writer per book. All analysis happens on detached parsed objects.
-export async function saveBook({store,raw,side,progress,signal,analyze=analyzeDefault}){
+export async function saveBook({store,raw,side,progress,signal,analyze=analyzeDefault,publish}){
  const key=k=>scopedKey('pgn','',k)
- const {read,commit}=localRecords(store,key)
+ const {read}=localRecords(store,key)
  const baseline=store.getItem(key('archive'))
  const previous=read('archive',{games:[],skips:[]})
  const prior=previous.games
@@ -29,10 +29,15 @@ export async function saveBook({store,raw,side,progress,signal,analyze=analyzeDe
  // Check a round trip before committing an archive that the user cannot restore.
  await encode({[key('archive')]:JSON.stringify(data),[key('own')]:JSON.stringify(own)})
  signal.throwIfAborted()
- if(store.getItem(key('archive'))!==baseline)throw new NotSaved('archive changed')
- commit(data,own)
+ const apply=target=>{
+   signal.throwIfAborted()
+   if(target.getItem(key('archive'))!==baseline)throw new NotSaved('archive changed')
+   localRecords(target,key).commit(data,own)
+ }
+ if(publish)await publish(apply)
+ else apply(store)
  return {added:games.length,duplicates,skipped,updated:updates.length}
 }
 export function importBook(input){
- return navigator.locks.request('qh.pgn.refresh',{mode:'exclusive',signal:input.signal},()=>saveBook(input))
+ return navigator.locks.request('qh.pgn.refresh',{mode:'exclusive',signal:input.signal},async()=>{await input.refresh?.();return saveBook(input)})
 }

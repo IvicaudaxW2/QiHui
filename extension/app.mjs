@@ -1,3 +1,5 @@
+import {vaultStore,changeVault,refreshVault,sealMemo,openMemo} from './journal-db.mjs'
+import {mountSyncConsent} from './sync-consent.mjs'
 import {scopedKey,workspace,authorizeList,ambiguousPending} from './workspace.mjs'
 import {importBook} from './library.mjs'
 import {patternCopy} from './patterns-copy.mjs'
@@ -57,22 +59,22 @@ function preference(action) {
 const sites = globalThis.qiSites
 const trying=new URLSearchParams(location.search).get('examples')==='1'
 const sample=trying ? (await import('./example-games.mjs')).default : null
-const requestedSite=sites.select(location.search,localStorage,navigator.language)
+const requestedSite=sites.select(location.search,vaultStore,navigator.language)
 const site=trying?'pgn':requestedSite
 const local=site==='pgn'
-const slot=workspace(localStorage,site)
+const slot=workspace(vaultStore,site)
 const storageKey=name=>trying?'example.'+name:scopedKey(site,slot,name)
 const accessKey='qh.'+site+'.accepted'
 const autoKey='qh.'+site+'.auto09'
 const international = site === 'global'
 const siteName = international ? 'duolingo.com' : 'duolingo.cn'
 if (!trying&&!localStorage.getItem('qh.site')) {
-  preference(()=>localStorage.setItem('qh.site', sites.select('', localStorage, navigator.language)))
+  preference(()=>localStorage.setItem('qh.site', sites.select('', vaultStore, navigator.language)))
 }
 if (!localStorage.getItem('qh.lang')) preference(()=>localStorage.setItem('qh.lang', lang))
 localizePage()
 setupSound(document.getElementById('sound'), tr, preference)
-if (!trying&&!localStorage.getItem(storageKey('archive'))) document.getElementById('guide').open = true
+if (!trying&&!vaultStore.getItem(storageKey('archive'))) document.getElementById('guide').open = true
 let viewing = false, openingReplay = null
 function paintPlayback(fen, step, first, g) {
   if (first) black = g.side === 'b'
@@ -114,7 +116,11 @@ const make = (tag, label) => {
   a.textContent = translate(label)
   return a
 }
-const {read,get,save,commit} = localRecords(trying?exampleRecords(sample):localStorage,storageKey,()=>warn(damagedText()))
+const records=localRecords(trying?exampleRecords(sample):vaultStore,storageKey,()=>warn(damagedText()))
+const {read,get}=records
+const editRecords=fn=>trying?fn(records):changeVault(store=>fn(localRecords(store,storageKey)))
+const save=(key,value)=>editRecords(draft=>draft.save(key,value))
+window.addEventListener('qh-error',()=>warn(damagedText()))
 const changeOwn = (fn) => navigator.locks.request(storageKey('own'),fn)
 let own = get('own', []),
   log = get('log', {}),
@@ -175,12 +181,16 @@ async function record(success) {
 async function flushAttempts(){
   if(!pendingAttempts.length)return
   try {
-    await navigator.locks.request(storageKey('log'),()=>{
+    await navigator.locks.request(storageKey('log'),async()=>{
       if(!pendingAttempts.length)return
-      const before=read('log',{})
-      const next=pendingAttempts.reduce((result,a)=>recordAttempt(result,a.id,a.success,a.now),before)
-      if(next!==before)save('log',next)
-      pendingAttempts.length=0
+      const attempts=pendingAttempts.slice()
+      const next=await editRecords(draft=>{
+        const before=draft.read('log',{})
+        const updated=attempts.reduce((result,a)=>recordAttempt(result,a.id,a.success,a.now),before)
+        if(updated!==before)draft.save('log',updated)
+        return updated
+      })
+      pendingAttempts.splice(0,attempts.length)
       log=next
       recovered('practice')
     })
@@ -192,7 +202,7 @@ async function flushAttempts(){
         'This attempt was not saved. You can keep practicing. Check browser space and storage permissions.'),e instanceof Unreadable?'data':'practice')
   }
 }
-window.addEventListener('storage',e=>{
+window.addEventListener('qh-data',({detail:e})=>{
   if(e.key!==storageKey('log') && e.key!==null)return
   log=get('log',{})
   renderList()
@@ -820,7 +830,7 @@ $('pgnFile').onchange = async (e) => {
 on('save', async () => {
   if (trying || controller || $('save').disabled) return
   if (stats) {
-    try { save('results', readResults($('results').value)) } catch(e) { txt('status',failureMessage(e,true)); return }
+    try { await save('results', readResults($('results').value)) } catch(e) { txt('status',failureMessage(e,true)); return }
     tab(true)
     $('modal').close()
     return
@@ -833,12 +843,13 @@ on('save', async () => {
       test = demoInput && pgn === testLine
     if (!pgn) return txt('status',tr('请先选择文件，或粘贴一局 PGN。','Choose a file or paste one PGN game first.'))
     if(!test){
-      const report=await importBook({store:localStorage,raw:pgn,side:$('side').value,signal:ctl.signal,
+      const report=await importBook({store:vaultStore,publish:changeVault,refresh:refreshVault,raw:pgn,side:$('side').value,signal:ctl.signal,
         progress:s=>{if(controller===ctl)txt('status',statusMessage(s))}})
       const result=summaryText(report)
       if(!report.added&&!report.updated){txt('status',result);return}
       // A failure saving a preference must not suggest the committed games were lost.
-      preference(()=>{localStorage.setItem('qh.site','pgn');sessionStorage.setItem('qh.imported09',result)})
+      preference(()=>localStorage.setItem('qh.site','pgn'))
+      try {sessionStorage.setItem('qh.imported09',await sealMemo(result))}catch{}
       history.replaceState(null,'','index.html?site=pgn#imported')
       location.reload()
       return
@@ -908,7 +919,7 @@ function selectedResults() {
     modal(true, readResults(row))
   }
 }
-window.addEventListener('storage', (e) => {
+window.addEventListener('qh-data', ({detail:e}) => {
   if (e.key === storageKey('results') && !$('records').hidden) tab(true)
 })
 
@@ -1085,14 +1096,20 @@ function checkpoint(complete) {
   const ctl = running
   ctl.signal.throwIfAborted()
   if (!complete) {
-    save('levelProgress', snapshot)
-    return
+    return changeVault(store=>{
+      ctl.signal.throwIfAborted()
+      localRecords(store,storageKey).save('levelProgress',snapshot)
+      store.removeItem(storageKey('pending'))
+    })
   }
-  return changeOwn(()=>{
+  return changeOwn(async()=>{
+    const next=await editRecords(draft=>{
     ctl.signal.throwIfAborted()
-    const imported = read('own', []).filter(q=>!q.source.startsWith('实战 · '))
+    const imported = draft.read('own', []).filter(q=>!q.source.startsWith('实战 · '))
     const next = [...snapshot.games.flatMap(g=>candidates(g)), ...imported]
-    commit(snapshot, next)
+    draft.commit(snapshot, next)
+    return next
+    })
     own = next
     reportChanged = true
   })
@@ -1110,11 +1127,7 @@ $('site').onchange = () => {
   location.replace('index.html?site=' + next)
 }
 if(!local)$('historyLink').href = sites.urls[site]
-show('globalOpt', !local)
-txt('globalWarning',tr(
- '多邻国条款限制自动采集。请先核实平台许可。没有明确许可时可使用本机 PGN。国际站仅用模拟数据验证。',
- 'Duolingo restricts automated collection. Use local PGN unless you have permission. International sync was tested with simulated data only.'))
-txt('globalConsent',tr('我已确认平台允许同步我在此站点的已结束对局','I have permission to sync my completed games on this site.'))
+mountSyncConsent(site,lang)
 const canSync=()=>!local&&localStorage.getItem(accessKey)==='true'
 function updateControls() {
   document.querySelectorAll('.trainTopic').forEach(button=>button.disabled=!!running)
@@ -1233,9 +1246,11 @@ async function refresh(tabId, onlyAnalysis, full) {
   if (running) return
   let saved
   try {
+    await refreshVault()
+    if(!onlyAnalysis&&!canSync())return
     saved = read('archive',null)
     const pending = read('levelProgress',null)
-    if(ambiguousPending(localStorage,site,slot,saved,pending)){
+    if(ambiguousPending(vaultStore,site,slot,saved,pending)){
       batch=saved
       if(onlyAnalysis)return tell(tr('上次分析和存档的账号无法核对，两份记录都已保留。请先备份并核对账号。','Unverified account. Both records were kept. Back up before checking the account.'))
     } else
@@ -1288,9 +1303,10 @@ async function refresh(tabId, onlyAnalysis, full) {
         if (res.error) throw Error(res.error)
         if(msg.type==='list'){
           ctl.signal.throwIfAborted()
-          const target=authorizeList(localStorage,site,slot,res)
+          const target=await changeVault(store=>{ctl.signal.throwIfAborted();return authorizeList(store,site,slot,res)})
+          ctl.signal.throwIfAborted()
           if(target!==slot){
-            switchToAccount(site,target)
+            await switchToAccount(site,target)
             throw Error('account changed')
           }
         }
@@ -1348,8 +1364,7 @@ async function refresh(tabId, onlyAnalysis, full) {
             ' 局，' +
             [...new Set(batch.skips.map((r) => r[1]))].join('、'),
         )
-      checkpoint(false)
-      localStorage.removeItem(storageKey('pending'))
+      await checkpoint(false)
     }
     const jobs = batch.games.filter((g) => !g.raw12).length
     const reused = onlyAnalysis ? batch.games.length - jobs : batch.reused
@@ -1387,8 +1402,8 @@ async function refresh(tabId, onlyAnalysis, full) {
   }
 }
 let newer = false
-window.addEventListener('storage', (e) => {
-  if (e.key !== storageKey('archive') || running || !e.newValue) return
+window.addEventListener('qh-data', ({detail:e}) => {
+  if (e.key !== storageKey('archive') || running || !e.present) return
   const incoming = get('archive', null)
   if (!incoming?.games?.length) return
   if ($('cloud').hidden) {
@@ -1403,7 +1418,7 @@ window.addEventListener('storage', (e) => {
   if (wasJournal) $('gameTab').onclick()
   tell(tr('对局记录已更新 · ', 'Games updated · ') + gameName(batch.games[0], batch.games, archiveOrder(batch.games, local)))
 })
-window.addEventListener('storage', (e) => {
+window.addEventListener('qh-data', ({detail:e}) => {
   if (e.key === storageKey('own') && !running) own = get('own',[])
 })
 function focusRoundOrigin(kind){
@@ -1505,7 +1520,7 @@ const plans = mountPlans({
 group(own.length ? 'own' : 'demo')
 dashboard()
 selectedResults()
-const uiStateKey = storageKey('session')
+const uiStateKey = 'qh.view.session'
 async function changeLanguage(target) {
   if (running || $('modal').open) return
   // Only checkpoint a stable position, after both halves of an animated turn.
@@ -1556,8 +1571,11 @@ async function changeLanguage(target) {
     compare: $('compare').checked,
     chain: $('chain').checked,
   }
+  let sealed
+  try {sealed=await sealMemo(JSON.stringify({scope:storageKey('session'),scene}))}
+  catch {warn(settingsText(),'settings');return}
   if(!preference(()=>{
-    sessionStorage.setItem(uiStateKey, JSON.stringify(scene))
+    sessionStorage.setItem(uiStateKey, sealed)
     localStorage.setItem('qh.lang', target)
   })) { sessionStorage.removeItem(uiStateKey); return }
   location.reload()
@@ -1584,12 +1602,16 @@ on('language',()=>{
   languages.showModal()
   grid.querySelector('[aria-pressed=true]').focus()
 })
-function restoreView() {
-  const raw = sessionStorage.getItem(uiStateKey)
-  if (!raw) return
+async function savedView() {
+  const sealed=sessionStorage.getItem(uiStateKey)
+  if(!sealed)return
   sessionStorage.removeItem(uiStateKey)
-  let scene
-  try {scene=JSON.parse(raw)} catch {return}
+  try {
+    const {scope,scene}=JSON.parse(await openMemo(sealed))
+    if(scope===storageKey('session'))return scene
+  } catch {}
+}
+function restoreView(scene) {
   if(!scene?.location)return
   if(trying&&scene.exampleLog){
     save('log',scene.exampleLog)
@@ -1685,8 +1707,9 @@ function restoreView() {
     }
   }
 }
-const switching=!!sessionStorage.getItem(uiStateKey)
-restoreView()
+const priorView=await savedView()
+const switching=!!priorView
+restoreView(priorView)
 quietUI(previousPuzzle)
 localIntro()
 const incomingHash=location.hash
