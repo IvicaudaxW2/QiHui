@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Sakkjátszmák elemzése"
+  },
+  "extensionSummary": {
+    "message": "Elemezd több sakkjátszmádat, és fedezd fel a visszatérő hibákat."
+  },
+  "syncAction": {
+    "message": "QiHui · Elemzés"
+  }
+}

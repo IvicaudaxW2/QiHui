@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Разбор шахматных партий"
+  },
+  "extensionSummary": {
+    "message": "Разберите несколько шахматных партий и узнайте, какие ошибки повторяются."
+  },
+  "syncAction": {
+    "message": "QiHui · Разбор"
+  }
+}

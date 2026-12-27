@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "棋回 · QiHui 西洋棋復盤"
+  },
+  "extensionSummary": {
+    "message": "整理多局西洋棋裡反覆出現的失誤。比較實戰與建議走法，回到原來的局面再練一次。"
+  },
+  "syncAction": {
+    "message": "棋回 · 復盤"
+  }
+}

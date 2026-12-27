@@ -1,18 +1,32 @@
+import {spanish} from './spanish.mjs'
 // The archive uses stable Chinese labels. Only the presentation changes with language.
 const storage = globalThis.localStorage
 const locale = globalThis.navigator?.language
 const existing = ['archive', 'own', 'auto', 'log', 'levelProgress', 'results'].some(
   (name) => storage?.getItem('qh.' + name) != null,
 )
-export const en =
-  (storage?.getItem('qh.lang') ??
-    (storage && !existing && locale && !/^zh\b/i.test(locale) ? 'en' : 'zh')) === 'en'
-export const tr = (zh, english) => (en ? english : zh)
+import {choose,isRTL,tag,loadMessages} from './locale-settings.mjs'
+import {translator} from './locale-text.mjs'
+export const lang=choose(storage?.getItem('qh.lang'),locale,!storage||existing)
+export const en=lang!=='zh'
+const catalog=await loadMessages(lang)
+const spanishMode=lang==='es'||lang==='es_419'
+const display=spanishMode?text=>catalog[text]??spanish(text):catalog?translator(catalog,lang==='pt_PT'?'pt_BR':lang):text=>text
+// Older archives can contain a possessive referring to the wrong side.
+export const translate=text=>{
+  if(typeof text!=='string')return text
+  const corrected=text.replace(/They can move your /g,'They can move their ')
+    .replace(/They can take the (\w+) with your /g,'They can take the $1 with their ')
+  if(!spanishMode&&(!catalog||!catalog['The engine sees mate against you within']))
+    return display(corrected.replace(/within (\d+) move\(s\)/g,(_,n)=>'in '+n+' move'+(n==='1'?'':'s')).replace(/\b1 review points\b/g,'1 review point'))
+  return display(corrected)
+}
+export const tr = (zh,english) => en ? translate(english) : zh
 export const pieceName = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' }
 export const sideName = (s) => (s === 'w' ? 'White' : 'Black')
-export const resultName = (r) => ({ 赢: 'Win', 输: 'Loss', 和: 'Draw' })[r]
+export const resultName = (r) => ({ 赢: 'Win', 输: 'Loss', 和: 'Draw', '?':'Unknown' })[r]
 export const band = (s) =>
-  en ? { 收尾机会: 'Faster finish', 失误: 'Mistake', 明显失误: 'Blunder' }[s] || 'Practice' : s
+  en ? { 值得留意:'Worth a look', 收尾机会: 'Faster finish', 失误: 'Mistake', 明显失误: 'Blunder' }[s] || 'Practice' : s
 export const kindName = (k) =>
   en
     ? {
@@ -104,14 +118,14 @@ const labels = {
   '怎样使用棋回？': 'How do I use QiHui?',
   第一次使用: 'Getting started',
   先试一道题: 'Try a puzzle',
-  '在「错题本」选择「示例题」。先点棋子，再点目标格。卡住时用「给点提示」。':
+  '在「练习」选择「示例题」。先点棋子，再点目标格。卡住时点「提示」。':
     'Open Practice and choose Examples. Select a piece and then its destination. Use Hint if you get stuck.',
   导入或同步: 'Import or sync',
   '「其他棋谱」可把自己的 PGN 转成练习题。要复盘多邻国对局，请在同一浏览器登录所选站点，再点「检查新对局」。':
     'Import PGN turns a game into exercises. To review Duolingo games, sign in to the selected site in this browser and select Check for games.',
   看一段实战: 'Watch a clip',
-  '同步后在「逐局总结」选择对局。点 ★ 看亮点，点 ! 看失误，点 ◇ 看能更快赢的走法。可在「播放设置」调整连播。':
-    'After syncing, choose By game. Select ★ for highlights, ! for mistakes or ◇ for faster finishes. Playback settings control autoplay.',
+  '同步后打开「我的总结 → 逐局复盘」。点小棋盘回看实战。看到「建议走法」时，点它就能从同一局面看另一种走法。':
+    'After syncing, open Review → By game. Click a board to replay a move. Select Suggestion where available to compare another line from the same position.',
   '只在你有权访问并且平台允许时同步本人已结束的对局。手动检查或开启自动检查会连接所选站点，最多读取最近 100 局。':
     'Sync only your own completed games where permitted. Manual and automatic checks contact the selected site and read up to 100 recent games.',
   '自动检查默认关闭。分析在本机完成，讲解由棋回生成。':
@@ -126,14 +140,15 @@ const labels = {
 }
 export function localizePage() {
   const button = document.getElementById('language')
-  button.textContent = tr('English', '中文')
-  button.setAttribute('aria-label', tr('Switch to English', '切换至中文'))
-  document.documentElement.lang = tr('zh-CN', 'en')
+  button.textContent = (({zh:'中文',zh_TW:'繁中',pt_BR:'PT',ja:'日本語',ko:'한국어'})[lang]||lang.replace('_','-').toUpperCase())+' ▾'
+  button.setAttribute('aria-label', tr('切换语言','Language'))
+  document.documentElement.lang = tag(lang)
+  document.documentElement.dir=isRTL(lang)?'rtl':'ltr'
   const word = document.getElementById('wordmark')
   word.hidden = !en
   document.getElementById('zhBrand').hidden = en
   if (!en) return
-  const replace = (text) => text.replace(text.trim(), labels[text.trim()] ?? text.trim())
+  const replace = (text) => text.replace(text.trim(), translate(labels[text.trim()] ?? text.trim()))
   const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
     const node = walker.currentNode
@@ -146,7 +161,8 @@ export function localizePage() {
     }
   }
 }
-export function statusMessage(t) {
+export const statusMessage=t=>translate(statusText(t))
+function statusText(t) {
   if (!en || !/[\u4e00-\u9fff]/.test(t)) return t
   const numbers = t.match(/\d+/g) || []
   if (t.includes('正在读取新棋谱')) return 'Reading game ' + numbers[0] + '…'

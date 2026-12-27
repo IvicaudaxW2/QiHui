@@ -1,4 +1,7 @@
 * text=auto eol=lf
 *.png binary
 *.wav binary
+*.mp4 binary
 *.cmd text eol=crlf
+# Keep the exact upstream bytes and whitespace used by scripts/build.mjs.
+licenses/stockfish-*.txt -text -whitespace

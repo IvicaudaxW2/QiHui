@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Análise de xadrez"
+  },
+  "extensionSummary": {
+    "message": "Descubra erros frequentes em várias partidas de xadrez. Compare lances e volte a treinar a mesma posição."
+  },
+  "syncAction": {
+    "message": "QiHui · Revisar"
+  }
+}

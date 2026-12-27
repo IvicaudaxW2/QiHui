@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Chess Review & Practice"
+  },
+  "extensionSummary": {
+    "message": "Spot recurring mistakes across your chess games. Import PGNs, see how your opponents responded and try those positions again."
+  },
+  "syncAction": {
+    "message": "QiHui · Review"
+  }
+}

@@ -1,10 +1,10 @@
 {
   "name": "qihui-chess",
-  "version": "0.6.0",
+  "version": "0.9.1",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "commonjs",
-  "description": "Bilingual local chess review and spaced practice for Chrome",
+  "description": "Multilingual local chess review and spaced practice for Chrome",
   "engines": {
     "node": ">=20"
   },

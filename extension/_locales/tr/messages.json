@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Satranç analizi"
+  },
+  "extensionSummary": {
+    "message": "Birden fazla satranç oyununu incele ve hangi hataları tekrarladığını gör."
+  },
+  "syncAction": {
+    "message": "QiHui · İnceleme"
+  }
+}

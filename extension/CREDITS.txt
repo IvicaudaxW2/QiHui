@@ -1,0 +1,28 @@
+QiHui · 棋回
+GPL-3.0-only · See LICENSE.txt.
+For published versions, look for the matching -Sources.zip on the release page.
+https://github.com/IvicaudaxW2/QiHui/releases
+
+chess.js 1.4.0 · Jeff Hlywa and contributors · BSD-2-Clause
+https://github.com/jhlywa/chess.js/tree/ce1ff9e9fc342984ff75ca475ab39f37888cb28a
+See vendor/chess-LICENSE.txt.
+
+Stockfish.js 19.0.2 · Nathan Rugg, Chess.com, LLC and contributors.
+Based on Stockfish by Tord Romstad, Marco Costalba, Joona Kiiski, Gary Linscott and contributors.
+https://github.com/nmrugg/stockfish.js/tree/6ab3d63f7fe06d609b113f1caff2eac039542843
+Engine GPLv3. See vendor/stockfish-GPL.txt and vendor/stockfish-AUTHORS.txt.
+Upstream describes its non-engine code as MIT. See vendor/stockfish-MIT.txt.
+MIT license text from SPDX License List v3.26.0, maintained by the SPDX Legal Team.
+https://github.com/spdx/license-list-data/blob/v3.26.0/text/MIT.txt
+
+Lite NNUE network · Chris Bao (sscg13) · nn-61e7af4bb97d.nnue
+https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue
+SHA-256 61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b
+
+Board sounds · Chess Pieces by MattyCauldron, Freesound #765866
+https://freesound.org/people/MattyCauldron/sounds/765866/
+CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
+The four WAVs in sounds/ are trimmed, equalized, repitched and mixed excerpts.
+
+Move policy coefficients by QiHui, fitted using the Lichess Open Database, January 2013, CC0 1.0.
+https://database.lichess.org/

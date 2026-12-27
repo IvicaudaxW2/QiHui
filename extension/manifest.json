@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "棋回 · QiHui",
-  "version": "0.6.0",
-  "description": "在本机复盘国际象棋对局，查看关键回合并练习错题。Local chess review, highlights and practice.",
+  "name": "__MSG_extensionName__",
+  "version": "0.9.1",
+  "description": "__MSG_extensionSummary__",
   "action": {
     "default_icon": {
       "16": "icons/16.png",
@@ -14,7 +14,7 @@
       "64": "icons/64.png",
       "128": "icons/128.png"
     },
-    "default_title": "棋回 · QiHui"
+    "default_title": "__MSG_extensionName__"
   },
   "background": {
     "service_worker": "launch.js"
@@ -44,5 +44,6 @@
     "48": "icons/48.png",
     "64": "icons/64.png",
     "128": "icons/128.png"
-  }
+  },
+  "default_locale": "en"
 }

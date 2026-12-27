@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Shakkianalyysi"
+  },
+  "extensionSummary": {
+    "message": "Käy läpi useita shakkipelejä ja huomaa, mitkä virheet toistuvat."
+  },
+  "syncAction": {
+    "message": "QiHui · Yhteenveto"
+  }
+}

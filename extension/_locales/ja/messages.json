@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · チェスの振り返り"
+  },
+  "extensionSummary": {
+    "message": "複数の対局で繰り返したミスを種類別に確認。実戦とおすすめの手を比べて、同じ局面をもう一度練習できます。"
+  },
+  "syncAction": {
+    "message": "QiHui · 振り返り"
+  }
+}

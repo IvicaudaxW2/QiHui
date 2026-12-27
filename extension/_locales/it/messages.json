@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Analisi scacchistica"
+  },
+  "extensionSummary": {
+    "message": "Rivedi più partite di scacchi e scopri quali errori si ripetono."
+  },
+  "syncAction": {
+    "message": "QiHui · Riepilogo"
+  }
+}

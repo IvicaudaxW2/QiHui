@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Schackanalys"
+  },
+  "extensionSummary": {
+    "message": "Gå igenom flera schackpartier och se vilka misstag som återkommer."
+  },
+  "syncAction": {
+    "message": "QiHui · Översikt"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Ανάλυση σκακιού"
+  },
+  "extensionSummary": {
+    "message": "Ανάλυσε πολλές παρτίδες σκακιού και δες ποια λάθη επαναλαμβάνονται."
+  },
+  "syncAction": {
+    "message": "QiHui · Ανάλυση"
+  }
+}

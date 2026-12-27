@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Analyse de parties d’échecs"
+  },
+  "extensionSummary": {
+    "message": "Repérez les erreurs récurrentes sur plusieurs parties. Comparez les coups et rejouez chaque position."
+  },
+  "syncAction": {
+    "message": "QiHui · Analyser"
+  }
+}

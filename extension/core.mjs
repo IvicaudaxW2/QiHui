@@ -44,8 +44,25 @@ export const samples = [
   line.split(' ').forEach((s) => game.move(s))
   return { id: 'sample' + i, title, fen: game.fen(), side: game.turn(), answer, hint, note, source: '示例题' }
 })
+// chess.js accepts restarted move numbers inside a single move stream.
+// Ignore headers, comments and variations when checking for another game.
+function repeatedStart(text) {
+  let depth = 0, started = false
+  // Move numbers are optional in pasted text. A later White move numbered 1
+  // cannot follow existing main-line moves, even if those had no numbers.
+  for (const token of text.matchAll(/\[(?:"(?:\\.|[^"\\])*"|[^\]"])*\]|\{[^}]*\}|;[^\n]*|[()]|\d+\.+|[^\s{}();[\]]+/g)) {
+    const s = token[0]
+    if (s === '(') depth++
+    else if (s === ')') depth--
+    else if (!depth && !['[','{',';'].includes(s[0])) {
+      if (started && s === '1.') return true
+      started = true
+    }
+  }
+  return false
+}
 export function parsePgn(text) {
-  if (text.length > 100000 || !text.trim() || (text.match(/\[Event\s+"/gi) || []).length > 1)
+  if (text.length > 100000 || !text.trim() || repeatedStart(text) || (text.match(/\[Event\s+"/gi) || []).length > 1)
     throw Error('请一次导入一盘完整棋谱。')
   const game = new Chess()
   try {

@@ -1,0 +1,56 @@
+#cloud #backupOpen {margin-top:14px;display:block;font-size:14px;color:#245948;padding:10px 0;background:none;text-decoration:underline;text-underline-offset:4px;border:0}
+#backups {width:min(510px,94vw);max-height:90vh;overflow-y:auto}
+#backups p,#restorePreview {font-size:15px;line-height:1.55}
+#backups p:empty {display:none}
+#backupButtons,#pgnActions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#backups button:not(#backupsClose) {padding:10px 13px;border-radius:12px}
+#restorePreview {margin-top:20px}
+#restorePreview div {padding:10px 0;border-bottom:1px solid #d6e5d7}
+#restorePreview :is(small,b,label) {display:block;font-size:14px}
+#restorePreview small {color:#576963}
+#restorePreview label {margin:10px 0 16px}
+#restorePreview input {accent-color:#175741;margin:0 6px 0 0}
+#restoreBackup {background:#943d27;color:white;margin-left:10px}
+#backupStatus,#restored {color:#194f40;font-weight:650}
+#journal #pgnActions {gap:14px;font-size:13px;color:#466457;margin:2px 0 12px;justify-content:center}
+#journal #pgnActions button {background:none;border:none;padding:6px 0;font-weight:600;font-size:14px;color:#25644e;text-decoration:underline;text-underline-offset:3px}
+#pgnActions span:empty{display:none}
+#localeSheet button[data-locale] {margin-top:6px}
+#language{white-space:nowrap;min-width:56px}
+html:not([lang=zh-CN]) :is(.gameActions,.top,.line) {flex-wrap:wrap}
+html:not([lang=zh-CN]) :is(.qSheet, #cloud) button {white-space:normal}
+#backups #saveBackup {background:#164f42;color:#fff}
+#backups #chooseBackup,#backups #cancelBackup {background:#eef4ed;color:#174e40}
+#backups #restoreBackup:enabled {background:#943d27;color:white}
+#restorePreview input[type=checkbox]{width:17px;height:17px;vertical-align:-3px}
+#backups #restorePreview b{color:#144d3f}
+#backups #backupButtons{padding-bottom:2px}
+html:not([lang=zh-CN]) .drillLink{gap:6px;flex-wrap:wrap}
+#localeSheet {width:min(720px,94vw);padding:22px;overscroll-behavior:contain}
+#localeSheet p{margin:0 0 12px;color:#496359;font-size:14px;line-height:1.55}
+.localeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px;direction:ltr}
+#localeSheet button[data-locale]{justify-content:space-between;margin:0;text-align:start;padding:9px 12px;line-height:1.3}
+#localeSheet button[data-locale][aria-pressed=true]{background:#e2f2db;color:#174e40;font-weight:bold}
+#localeSheet button[data-locale][aria-pressed=true]:after{content:'✓'}
+.localeGrid small{font-size:11px;color:#50665b;direction:ltr;white-space:nowrap}
+#cloud .topicFrequency{font-weight:650;display:block;font-size:15px;margin-bottom:3px;color:#245948}
+#cloud .caseActions{align-items:center;gap:6px 16px}
+#cloud .caseActions .trainTopic {color:#185540;background:#e6f4df;border-radius:8px;padding:7px 10px}
+#cloud .barPick{height:auto;line-height:1.38;text-align:start}
+#cloud .barLabel,#cloud .statPick span,#cloud .caseText{overflow-wrap:anywhere;white-space:normal}
+#cloud .statPick span{min-width:0}
+#board,#planBoard,#recentDiagram,.positionPic,.sceneBoard,#points,#marks,#clipRail,.caseArrows,#pgn,.frame,.barLane{direction:ltr}
+html[dir=rtl] :is(#study,#cloud) :is(p,h2,summary,button:not(.caseArrow,.caseBoard)){text-align:start}
+html[dir=rtl] :is(.caseText,.chartNote,#syncOptions,#restorePreview,#backups p){unicode-bidi:plaintext}
+@media(max-width:480px){#localeSheet{padding:14px}.localeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#localeSheet button[data-locale]{padding:6px 5px;font-size:14px}}
+
+
+
+/* Keep the header and the count visible when text runs right-to-left or needs extra space. */
+html:not([lang=zh-CN]) #cloud.hasGames #pull{margin-right:0}
+html:not([lang=zh-CN]) #cloud.hasGames .summarySwitch{position:static;width:fit-content;max-width:100%;margin:0 0 14px;align-self:start}
+html:not([lang=zh-CN]) #cloud.hasGames #archive #scope{margin-bottom:10px}
+html:not([lang=zh-CN]) #cloud .summarySwitch button{overflow-wrap:anywhere;white-space:normal}
+html[dir=rtl] #cloud .caseActions{direction:rtl}
+html[dir=rtl] :is(.factLine .fraction,#sequence,#clipCount,.sceneCount,#pCount,#clock){direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] #restorePreview :is(strong,small){unicode-bidi:plaintext}

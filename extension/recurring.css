@@ -1,0 +1,264 @@
+/* Game review: a single practice action, a board and a comparison table. */
+#cloud.hasGames{max-width:940px}
+/* The by-game tab has its own replay controls for the selected game. */
+#cloud:has(#perGamePanel:not([hidden])) > #recentReview{display:none}
+#journal .gameBar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.5fr) minmax(0,1fr);align-items:center}
+#journal .gameBar > *{grid-row:1;overflow-wrap:anywhere}
+#journal .gameBar strong{grid-column:2;text-align:center;text-wrap:balance}
+#journal .gameBar time{display:block;color:#52675b;font-size:13px;font-weight:500;line-height:1.55}
+#journal .gamePage>p,#study .source{unicode-bidi:plaintext}
+#journal .gamePrev{grid-column:1;justify-self:start}
+#journal .gameNext{grid-column:3;justify-self:end}
+#journal .gameBar button{padding-inline:3px;white-space:normal;line-height:1.4}
+#journal .gameBar button[hidden]{display:none}
+@media(max-width:560px){
+ #perGamePanel #journal .journalTop h2{display:none}
+ #perGamePanel #journal .journalTop select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+ #journal .gameBar{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+ #journal .gameBar strong{font-size:14px;line-height:1.45}
+}
+#cloud.hasGames #libraryBar{gap:9px}
+#cloud.hasGames #archive #scope{margin-top:0;min-height:40px;white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}
+#cloud.hasGames #archive .summarySwitch{
+ border-radius:0;background:transparent;padding:0;gap:16px;border:0;
+}
+#cloud.hasGames #archive .summarySwitch button{
+ flex:0 1 auto;background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;
+ border-radius:0;padding:8px 1px;color:#51665a;font-size:15px
+}
+#cloud.hasGames #archive .summarySwitch button[aria-selected=true]{color:#14563e;border-bottom-color:#197652}
+#cloud.hasGames #archive .summarySwitch button:hover{color:#0a4534}
+#cloud.hasGames .mainCounts{display:flex;flex-wrap:wrap;justify-content:flex-start;column-gap:30px}
+#cloud.hasGames .mainCounts .statPick{padding:10px 0;gap:7px;min-height:44px;font-weight:540;border-radius:0}
+#cloud .mainCounts .statPick strong{width:auto;margin:0;font-size:20px;line-height:1.2}
+#cloud .mainCounts .statPick svg{width:17px;height:17px}
+#cloud .mainCounts .statPick[aria-pressed=true]:after{inset-inline:0;height:2px;border-radius:0}
+#cloud .mainCounts .statPick[aria-pressed=true]{color:#132d25;font-weight:700}
+#cloud.hasGames .phaseBar{margin:8px 0 0;gap:5px;align-items:center}
+#cloud .phaseBar .phasePick{border-radius:4px;padding:7px 11px;min-height:33px;font-size:14px}
+#cloud .phaseBar .phasePick:not([aria-pressed=true]) b{color:#526a5e;font-weight:500}
+#cloud .phaseBar .dueLink{margin-inline-start:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+#cloud .phaseBar .dueLink,#cloud .patternButtons .practiceAll{
+ background:transparent;border:none;border-radius:3px;color:#18543e;font-size:14px;
+ font-weight:600;min-height:36px;padding:5px 2px;text-decoration:underline;text-underline-offset:4px
+}
+#cloud.hasGames #archive .recapBody{
+ display:grid;grid-template-columns:minmax(0,1.56fr) minmax(276px,1fr);
+ gap:clamp(28px,6vw,76px);padding:19px 0 28px;min-height:0;
+}
+#cloud .recapChart{min-width:0}
+#cloud .patternLead{margin:0 0 26px}
+#cloud #overviewPanel .patternLead h2.patternTitle{
+ margin:0;color:#153f34;font-size:clamp(21px,2.1vw,28px);font-weight:730;
+ line-height:1.32;letter-spacing:-.02em;text-wrap:pretty;overflow-wrap:anywhere
+}
+#cloud #overviewPanel .patternLead .patternTip{
+ font-size:16px;line-height:1.62;color:#39594a;max-width:38em;margin:10px 0 16px;
+ text-wrap:pretty;overflow-wrap:anywhere
+}
+.patternButtons{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+#cloud .patternButtons .quickDrill{
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:16px;
+ max-width:100%;padding:10px 19px;min-height:44px;line-height:1.35;height:auto;
+ border-radius:7px;background:#156344;color:white;border:1px solid #15553d;
+ font-size:16px;font-weight:650;box-shadow:0 2px 0 #103e30;white-space:normal;
+ transition:transform .1s,background .1s;overflow-wrap:anywhere
+}
+#cloud .patternButtons .quickDrill svg{width:18px;height:18px;flex-shrink:0}
+[dir=rtl] #cloud .patternButtons .quickDrill svg{transform:scaleX(-1)}
+#cloud .patternButtons .quickDrill:enabled:hover{background:#0d533a}
+#cloud .patternButtons .quickDrill:enabled:active{transform:translateY(2px);box-shadow:none}
+#cloud #overviewPanel button:focus-visible{outline:3px solid #146f8c;outline-offset:3px}
+#cloud .patternRecord:not(:empty){
+ display:flex;flex-wrap:wrap;gap:3px 16px;margin-top:16px;color:#445e50;
+ font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums
+}
+#cloud .patternRecord .practiceScore{color:#176442;font-weight:600}
+#cloud .patternRecord bdi{color:#173e30;font-weight:640}
+.patternLegend{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #d5e0d7;margin-bottom:4px}
+#cloud #overviewPanel .patternLegend h2{color:#274e3e;font-size:16px;margin:0}
+#cloud .patternLegend span{color:#4d685a;font-size:13px;text-align:end;overflow-wrap:anywhere}
+#cloud #overviewPanel .recapChart .barPick{
+ border-radius:0;grid-template-columns:minmax(130px,50%) minmax(36px,1fr) 30px;
+ gap:13px;border-inline-start:3px solid transparent;min-height:38px;padding:6px 9px;
+ white-space:normal;overflow-wrap:anywhere;line-height:1.4
+}
+#cloud #overviewPanel .recapChart .barPick[aria-pressed=true]{background:#e8f0e2;border-inline-start-color:#3e7954;color:#163f2e}
+#cloud .recapBody[data-mode="1"] .barLane{height:6px;background:#e1e9df;border-radius:1px}
+#cloud .recapBody[data-mode="1"] .barFill{background:#52855c;opacity:.72;border-radius:1px}
+#cloud .recapBody[data-mode="1"] [aria-pressed=true] .barFill{opacity:1;background:#286043}
+#cloud #overviewPanel .recapChart .barPick b{text-align:end}
+#cloud .chartNote{margin:10px 0 0;font-size:13px}
+#cloud .chartNote .topicFrequency{font-size:13px;color:#486659;font-weight:550;margin:0}
+#cloud .caseView{margin:0 auto;width:100%;max-width:296px}
+#cloud .caseHead{gap:8px;align-items:center;min-height:36px;margin-bottom:8px;flex-wrap:wrap}
+#cloud .caseHead strong{font-size:15px;color:#204838}
+#cloud .caseArrows{align-items:center;gap:4px}
+#cloud .caseArrows .exampleNumber{font-size:13px;color:#496459;margin-inline-end:6px;font-variant-numeric:tabular-nums}
+#cloud .caseArrows .caseArrow{
+ width:36px;height:34px;background:#fff;border:1px solid #c1d2c3;
+ color:#174f39;border-radius:5px;flex-shrink:0
+}
+#cloud .caseArrows .caseArrow:hover{background:#e2ecdf}
+#cloud .caseArrows .caseArrow:disabled{display:none}
+#cloud #overviewPanel .caseBoard{width:100%;max-width:296px;margin-inline:auto;border-radius:5px;outline-offset:3px}
+#cloud #overviewPanel .caseBoard:hover{outline:2px solid #438053}
+#cloud #overviewPanel .caseText{font-size:15px;line-height:1.55;margin:13px 0 10px;text-wrap:pretty}
+#cloud #overviewPanel .caseActions{gap:8px;align-items:center;justify-content:flex-start}
+#cloud #overviewPanel .caseActions .miniAction{
+ text-decoration:none;background:#fff;border:1px solid #bdcebf;
+ min-height:38px;flex:1 1 98px;justify-content:center;line-height:1.35;
+ border-radius:6px;white-space:normal;text-align:center;padding:6px;overflow-wrap:anywhere
+}
+#cloud #overviewPanel .caseActions .miniAction:hover{background:#e8f0e2;border-color:#94af9a;color:#0a3827}
+#cloud .phaseBar .dueLink:hover,#cloud .patternButtons .practiceAll:hover{text-decoration-thickness:2px}
+body:has(#cloud.hasGames:not([hidden])) header #add{background:transparent;color:#184d39;border:1px solid #b5caba;border-radius:6px;box-shadow:none}
+@media(min-width:820px){
+ #cloud.hasGames #archive .summarySwitch{margin-block:-45px 0}
+}
+@media(max-width:819px){
+ #cloud.hasGames #archive .summarySwitch{margin:0 0 8px;float:none;max-width:100%}
+ #cloud.hasGames #archive #scope{min-height:0;padding:0;margin:6px 0 0}
+ #cloud.hasGames #archive .recapBody{column-gap:26px;grid-template-columns:minmax(0,1fr) minmax(232px,38%)}
+ #cloud .patternButtons{gap:6px 14px}
+}
+@media(max-width:700px){
+ #cloud.hasGames #archive .recapBody{grid-template-columns:minmax(0,1fr);gap:18px}
+ #cloud.hasGames .mainCounts{column-gap:14px}
+ #cloud.hasGames .mainCounts .statPick{font-size:14px;gap:4px;padding:6px 0}
+ #cloud.hasGames .mainCounts .statPick strong{font-size:17px}
+ #cloud .mainCounts .statPick svg{display:none}
+ #cloud .phaseBar .dueLink{grid-column:1/-1;margin:0;justify-self:start}
+ #cloud .phaseBar .phasePick{font-size:13px;padding:6px 4px;min-height:34px}
+ #cloud .patternLead{margin-bottom:0}
+ #cloud #overviewPanel .patternLead .patternTip{font-size:15px;margin:8px 0 12px}
+ #cloud .caseView{display:flex;max-width:296px;flex-direction:column;border-top:none;padding:0;align-items:center}
+ #cloud #overviewPanel .caseActions{justify-content:center}
+ #cloud .caseView:empty{display:none}
+ #cloud .recapBody[data-mode="1"]:has(.patternLead) .recapChart{display:contents}
+ .patternLead{order:1}
+ .recapBody[data-mode="1"] .caseView{order:2}
+ .patternLegend{order:3;margin-top:5px}
+ .patternList{order:4;margin-top:-14px}
+ .recapBody[data-mode="1"] .chartNote{order:5}
+ #cloud .recapBody[data-mode="1"] .chartNote{margin-top:-11px}
+}
+@media (prefers-reduced-motion: reduce){
+ #cloud .patternButtons .quickDrill{transition:none}
+}
+#cloud .caseActions .miniAction svg{flex:none}
+#cloud .recapChart .chartNote[hidden],#cloud .recapChart .topicFrequency[hidden]{display:none}
+#cloud .patternRecord bdi,#cloud .exampleNumber{direction:ltr}
+#cloud.hasGames #archive .statPick[aria-pressed=true]:after{background:#237350}
+#cloud.hasGames #archive .phasePick[aria-pressed=true]{color:#14563e;background:#e1ecdd;text-decoration:none}
+#cloud.hasGames #archive .phasePick[aria-pressed=true] span{text-decoration:none}
+#cloud.hasGames #archive .phasePick[aria-pressed=true] b{text-decoration:none}
+#cloud.hasGames:not(.sampleBook)>.line:first-child h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#cloud.hasGames:not(.sampleBook)>.line:first-child:has(#pull){align-self:flex-end}
+#cloud.hasGames:not(.sampleBook) #libraryBar{min-height:36px;margin-block:1px 5px}
+#cloud.hasGames #libraryBar #pull{
+ margin-inline-start:auto;line-height:1.35;min-height:34px;
+ padding:5px 0;font-size:14px;text-decoration:underline;text-underline-offset:4px;
+ white-space:normal;overflow-wrap:anywhere;max-width:100%;
+}
+#cloud.hasGames:not(.sampleBook):has(#pull[hidden]) #libraryBar{padding-inline-end:0}
+#cloud.sampleBook>.line:first-child{display:flex;flex-flow:row wrap;justify-content:flex-start;align-items:baseline;gap:4px 18px}
+#cloud.sampleBook #sampleNote{color:#4b6c5a;font-size:14px}
+#cloud.sampleBook #syncOptions,#cloud.sampleBook #message,#cloud.sampleBook #pull{display:none}
+#cloud.sampleBook h1{font-size:20px}
+#cloud.hasGames #tryBook{display:none}
+#tryBook{display:grid;grid-template-columns:1fr minmax(168px,30%);gap:clamp(20px,4vw,48px);align-items:center;
+ padding:28px 0 36px;border-bottom:1px solid #d5e0d7;margin:0 0 24px}
+#cloud #tryTitle{font-size:clamp(22px,2.4vw,30px);line-height:1.32;color:#173c31;margin:0;overflow-wrap:anywhere}
+#cloud #tryIntro{font-size:16px;line-height:1.6;color:#415c51;margin:12px 0 20px}
+#cloud #tryExamples{height:auto;min-height:44px;font-size:16px;line-height:1.4;padding:10px 18px;
+ border:1px solid #15553d;background:#156344;color:#fff;box-shadow:0 2px 0 #103e30;
+ border-radius:7px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#cloud #tryExamples:hover{background:#0d533a}
+#cloud #tryExamples:active{transform:translateY(2px);box-shadow:none}
+#examplePrivacy{display:block;color:#52675a;line-height:1.5;margin-top:12px;font-size:14px}
+#sampleBoard .positionPic{direction:ltr;border-radius:5px;overflow:hidden;box-shadow:0 2px 0 #83a780}
+#cloud:not(.hasGames):has(#tryBook) .line h1{font-size:18px}
+#cloud:not(.hasGames):has(#tryBook) #pull{background:none;color:#18543e;text-decoration:underline;
+ text-underline-offset:4px;min-height:36px;padding:4px 0;font-size:14px}
+#cloud:not(.hasGames):has(#tryBook) #message.resting{margin:8px 0 16px}
+#cloud:not(.hasGames):has(#tryBook) #libraryBar{margin:8px 0}
+#cloud.hasGames #overviewPanel .barPick:focus-visible{outline-offset:0}
+@media(max-width:819px){
+ #cloud.hasGames:not(.sampleBook)>.line:first-child{height:auto;align-self:flex-start;order:0}
+ #cloud.hasGames:not(.sampleBook)>.line:first-child #pull{transform:none;max-width:none;min-height:30px;font-size:13px}
+ #cloud.hasGames:not(.sampleBook) #libraryBar{padding:0;margin:0;min-height:30px}
+ #cloud.hasGames:not(.sampleBook) #shelfInfo{display:none}
+ #cloud #libraryBar #pull{font-size:13px;margin-inline-start:0;min-height:32px}
+ #cloud.hasGames #libraryBar{gap:4px 8px}
+ #cloud.hasGames #archive #scope{margin:4px 0 0}
+ #cloud.hasGames #archive .summarySwitch button{padding-block:5px}
+ #cloud.hasGames #archive .summarySwitch{margin-bottom:4px}
+ #cloud.hasGames #archive .recapBody{padding-top:12px}
+}
+@media(max-width:580px){
+ #cloud.hasGames #archive #scope{margin:2px 0;min-height:0}
+ #cloud.hasGames .mainCounts .statPick{min-height:36px;padding:4px 0}
+ #cloud.hasGames .phaseBar{margin-top:5px}
+ #cloud #overviewPanel .caseBoard{max-width:min(260px,100%)}
+ #cloud #overviewPanel .caseHead{min-height:32px;margin-bottom:6px}
+ #tryBook{grid-template-columns:minmax(0,1fr) 32%;gap:14px;padding:14px 0 20px}
+ #cloud #tryIntro{font-size:14px;margin:9px 0 14px}
+ #cloud #tryExamples{font-size:15px;padding:8px 12px}
+ #examplePrivacy{font-size:13px}
+}
+@media(max-width:395px){
+ #tryBook{grid-template-columns:1fr}
+ #sampleBoard{display:none}
+}
+.positionPic{position:relative;direction:ltr}
+.positionPic .replyArrow{position:absolute;inset:0;width:100%;height:100%;color:#ba531f;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 1px #fff)}
+.positionPic>span.marked:empty{background:#ffdf8a}
+body:has(#tryBook:not([hidden])) header #add{background:transparent;color:#184d39;border:1px solid #b5caba;border-radius:6px;box-shadow:none}
+#cloud.sampleBook #sampleNote{margin:0}
+#cloud .recapChart .barPick .barLabel{text-wrap:pretty}
+#cloud .caseView .caseArrows{direction:ltr}
+#cloud .caseView .caseArrows .caseArrow svg{transform:none}
+#cloud #overviewPanel .patternTitle{font-variant-numeric:tabular-nums}
+/* Long local labels wrap inside the header, never across the content beneath it. */
+body header .top{height:auto;min-height:68px;column-gap:clamp(12px,1.8vw,22px);row-gap:6px}
+header .top nav{height:auto;min-width:0;gap:clamp(10px,1.65vw,24px);margin:0;flex:1}
+header .top nav button{height:auto;min-height:68px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;min-width:0}
+header .top #add.primary{margin:0;margin-inline-start:auto;line-height:1.35;white-space:normal;overflow-wrap:anywhere;max-width:22%}
+header .top .preferences{flex-shrink:0}
+@media(min-width:881px){
+ html body header .top{flex-wrap:nowrap}
+ header .top nav button{max-width:32%}
+}
+@media(max-width:880px){
+ body header .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;grid-template-rows:auto auto;
+ gap:3px 10px;width:94%;padding:6px 0 0;min-height:0}
+ header .top nav{grid-column:1/-1;grid-row:2;display:flex;width:100%;margin:0;height:auto;min-height:40px;gap:7px;justify-content:space-evenly}
+ header .top nav button{min-height:40px;flex-shrink:1;max-width:33%;font-size:13px}
+ header .top #add.primary{min-width:0;justify-self:end;max-width:100%;width:fit-content;padding:6px 9px}
+ header .top .logo{grid-column:1;grid-row:1;min-width:0;overflow:hidden}
+ header .top .preferences{grid-row:1;grid-column:3}
+}
+@media(max-width:520px){
+ html:not([lang^=zh]) header .top .logo #wordmark{display:none}
+ html:not([lang^=zh]) header .top{grid-template-columns:32px minmax(0,1fr) auto}
+}
+@media(max-width:365px){
+ body header .top{gap:4px;grid-template-columns:32px minmax(0,1fr) auto}
+ header .top .logo #zhBrand{display:none}
+}
+/* The small opening board is built only when Development is expanded. */
+#cloud .openingReview{display:flex;gap:12px 28px;align-items:flex-start;flex-wrap:wrap}
+#cloud .openingExample{width:min(244px,100%);min-width:0;margin-bottom:6px}
+#cloud .openingExample .caseArrows{direction:ltr}
+#cloud .openingExample .caseArrow svg{transform:none}
+#cloud .openingExample .textAction{margin:0;white-space:normal;overflow-wrap:anywhere}
+#cloud .openingNotes{flex:1 1 232px;min-width:0;color:#405e51;font-size:15px;line-height:1.55}
+#cloud .openingNotes .openingTrend{margin:4px 0 10px}
+#cloud .openingNotes p{margin:5px 0}
+#archive #overviewPanel .openingNotes .demoToggle{background:transparent}
+#archive #overviewPanel .openingNotes .demoToggle>summary{padding-block:6px;color:#186049}
+@media(max-width:520px){
+ #cloud .openingReview{justify-content:center;gap:4px}
+ #cloud .openingNotes{order:-1;flex-basis:100%}
+}

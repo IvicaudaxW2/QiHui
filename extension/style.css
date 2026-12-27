@@ -607,6 +607,36 @@ main {
 #study .bar {
   height: 38px;
 }
+#study.deep :is(#viewer, #clipRail, #choices, #points, #scrub, #settings, .more) {
+  display: none;
+}
+#study #explain, #branches button {
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #355a36;
+  background: #e8f4dc;
+  border: 0;
+  white-space: nowrap;
+}
+#study #explain:hover, #branches button:hover {
+  background: #daedcc;
+}
+#branches:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+#branches button[aria-pressed='true'] {
+  background: #39653f;
+  color: white;
+}
+#study.deep.playingView {
+  --size: min(100%, 568px, max(278px, calc(100dvh - 340px)));
+}
 #turn {
   font-size: 15px;
   gap: 5px;
@@ -862,8 +892,16 @@ main {
   background: #007a6d;
   border-color: #007a6d;
 }
+/* Leave room for the native arrow and the longest translated speed label. */
+#transport .buttons {
+  flex-wrap: wrap;
+}
+#transport #togglePlay {
+  min-width: max-content;
+}
 #study #rate {
-  flex: 0 1 77px;
+  flex: 0 0 auto;
+  min-width: 77px;
   padding: 0 6px;
   font-size: 14px;
 }
@@ -1021,9 +1059,6 @@ footer {
   .modes button {
     font-size: 13px;
     padding: 6px 8px;
-  }
-  .buttons #rate {
-    min-width: 64px;
   }
   #turn {
     font-size: 13px;

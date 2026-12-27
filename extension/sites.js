@@ -19,8 +19,8 @@
   function select(search, storage, locale) {
     const requested = new URLSearchParams(search).get('site')
     const last = storage.getItem('qh.site')
-    if (valid(requested)) return requested
-    if (valid(last)) return last
+    if (requested==='pgn'||valid(requested)) return requested
+    if (last==='pgn'||valid(last)) return last
     // Existing users always keep the old archive, including in English-language Chrome.
     const existing = ['archive', 'auto', 'historyTab', 'own', 'log', 'levelProgress', 'results', 'lang'].some(
       (key) => storage.getItem('qh.' + key) !== null,

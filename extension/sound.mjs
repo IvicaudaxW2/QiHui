@@ -103,7 +103,7 @@ export function playSound(kind, delay = 0) {
   source.start(startTime(ctx, delay, performance.now()))
   return true
 }
-export function setupSound(button, tr) {
+export function setupSound(button, tr, preference = fn=>fn()) {
   preload().catch(e => console.warn('Board audio unavailable', e))
   const update = () => {
     enabled = localStorage.getItem(key) !== 'off'
@@ -114,7 +114,7 @@ export function setupSound(button, tr) {
   }
   update()
   button.onclick = () => {
-    localStorage.setItem(key, enabled ? 'off' : 'on')
+    preference(()=>localStorage.setItem(key, enabled ? 'off' : 'on'))
     update()
     if (enabled) unlock()
   }

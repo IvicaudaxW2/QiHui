@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Repaso de ajedrez"
+  },
+  "extensionSummary": {
+    "message": "Agrupa los errores de varias partidas de ajedrez. Compara jugadas y vuelve a practicar la misma posición."
+  },
+  "syncAction": {
+    "message": "QiHui · Repasar"
+  }
+}

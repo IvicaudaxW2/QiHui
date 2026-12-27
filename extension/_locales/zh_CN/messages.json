@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "棋回 · QiHui 国际象棋复盘"
+  },
+  "extensionSummary": {
+    "message": "把几盘棋放在一起复盘，找出反复犯的错。导入 PGN，回看对手怎么应对，再用自己的棋局练一遍。"
+  },
+  "syncAction": {
+    "message": "棋回 · 复盘"
+  }
+}

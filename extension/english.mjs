@@ -94,6 +94,7 @@ function mateReason(m, guard) {
   return 'This covers every escape. Your opponent cannot capture the attacker or block the check.'
 }
 export function starEN(s, m) {
+  if(s.english)return {...s,...s.english,personal:historyEN(s)}
   const { enemies, center, take } = targets(m)
   const who = p[m.piece],
     what = p[m.captured]
@@ -160,6 +161,7 @@ export function starEN(s, m) {
 }
 const lessons = new WeakMap()
 export function coachEN(q) {
+  if(q.coaching)return {...q.coaching}
   if (lessons.has(q)) return lessons.get(q)
   const alt = play(q.fen, q.answer),
     actual = q.played && play(q.fen, q.played)

@@ -1,0 +1,85 @@
+#roundNav[hidden],#study.playingView #roundNav { display:none }
+#roundNav {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:var(--sz);
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.2;
+  font-weight:550;
+  font-variant-numeric:tabular-nums;
+}
+#roundNav #previousPuzzle {
+  display:inline-flex;
+  gap:6px;
+  padding:4px 0;
+  align-items:center;
+  border:0;
+  background:none;
+  font:inherit;
+  color:var(--green);
+  border-radius:5px;
+  box-shadow:none;
+}
+#previousPuzzle svg { flex:none }
+[dir=rtl] #previousPuzzle svg { transform:scaleX(-1) }
+#roundNav #previousPuzzle:disabled { opacity:.55; cursor:default }
+#roundNav #previousPuzzle:enabled:hover { text-decoration:underline }
+#roundMeter { min-width:28px; height:5px; flex:auto; width:0; appearance:none; border:none }
+#roundMeter::-webkit-progress-bar { background:#e0e9df; border-radius:5px }
+#roundMeter::-webkit-progress-value { background:#71ac68; border-radius:5px }
+#roundPosition { white-space:nowrap; color:var(--pine) }
+#roundCue { margin:8px 0 0; line-height:1.55; font-size:16px; overflow-wrap:anywhere; text-wrap:pretty }
+#roundEnd dl {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:12px;
+  margin:16px 0 24px;
+  font-size:16px;
+}
+#roundEnd dt { color:var(--muted) }
+#roundEnd dd { margin:0; text-align:end; font-weight:650; font-variant-numeric:tabular-nums }
+#roundEnd button:is(#roundReview,#roundRepeat) { justify-content:center }
+#roundEnd #roundReview { background:#1a5441;color:white }
+#roundEnd #roundReview:hover { background:#217349 }
+#roundEnd #roundRepeat { margin-top:6px }
+#study:not(.playingView) #tasks .buttons :is(#hint,#answer) {
+  border:1px solid #a7c7b9;
+  background:transparent;
+  color:#205746;
+  font-weight:550;
+}
+#study:not(.playingView) #tasks .buttons :is(#hint,#answer):hover {
+  border-color:#83ae9c;
+  background:#e9f2ec;
+}
+@media(min-width:521px) {
+  #study:has(#roundNav:not([hidden])) #coach { min-height:94px }
+  #study:has(#roundNav:not([hidden])) #focusBar { height:54px }
+}
+@media(min-width:521px) and (max-height:820px) {
+  #study:not(.playingView):has(#roundNav:not([hidden])) {
+    --sz:min(100vw - 32px,max(240px,100dvh - 270px));
+  }
+}
+@media(max-width:520px) {
+  #roundNav { font-size:13px }
+  #study:has(#roundNav:not([hidden])) #coach { margin-top:0 }
+  #study:has(#roundNav:not([hidden])) #tasks .buttons button { min-width:0; overflow-wrap:anywhere }
+  #study:not(.playingView):has(#roundNav:not([hidden])) {
+    --sz:min(100vw - 24px,max(230px,100dvh - 295px));
+  }
+  #study:not(.playingView):has(#roundNav:not([hidden])) #coach { min-height:94px }
+  #study:not(.playingView):has(#roundNav:not([hidden])) #tasks .buttons { padding-top:14px }
+}
+/* On a retry, keep the real position and mark only the possible exchange. */
+#study:not(.playingView) #board [data-exchange="helper"].look::before{
+  border-color:#167558;
+  border-style:dashed;
+  background:#36a87818;
+  box-shadow:0 0 0 1px #efffee,inset 0 0 0 1px #efffee;
+}
+#study:not(.playingView) #board [data-exchange="target"]:not(.capture){
+  box-shadow:inset 0 0 0 3px #8f541c99;
+}

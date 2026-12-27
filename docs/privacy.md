@@ -1,18 +1,43 @@
-# 数据与隐私 / Privacy
+# 棋回 · QiHui 隐私政策 / Privacy Policy
+
+v0.9.1 · 2026-12-28
 
 ## 中文
 
-- 示例题和 PGN 转练习题可以离线使用。启用同步前请查阅[多邻国中国站条款](https://www.duolingo.cn/terms)及[多邻国公开条款](https://www.duolingo.com/terms?wantsPlainInfo=1)。公开条款限制对服务内容的自动采集。目前未核实中国站是否允许自动读取本人棋谱。授权不明确时请使用本地 PGN。
-- 扩展只匹配 [中国站](https://www.duolingo.cn/chess-matches)和[国际站](https://www.duolingo.com/chess-matches)的对战记录页。国际站默认禁用同步，尚未验证真实账号兼容性。国际站确认框用于记录用户已获许可的声明，不代表平台授权。手动检查、点击站内的同步按钮，或启用打开时自动检查后，扩展会通过已有的同源会话请求对局列表和必要的详情，可能在后台打开对战记录页。它不要求输入密码，不复制 Cookie，不会定时轮询。页面或接口变更可能导致同步失效。
-- 分析和错题复习在本机进行。浏览器内保存棋谱、执色、结果、对局标识摘要、分析缓存、复习进度、偏好和用于复用页面的标签编号。摘要不保证匿名。两站的棋谱、导入题、练习进度、同步开关及缓存分别保存。界面语言共用。共用电脑请使用不同浏览器配置。切换多邻国账号时，原有记录可能仍然可见。
-- 不向第三方发送棋谱，不使用遥测。安装依赖需要访问 npm。请勿在公开 Issue 中粘贴账号、私人棋谱、浏览器资料、网页响应或登录信息。
+棋回用于复盘已完成的国际象棋对局和练习错题。没有开发者账号、数据后台、广告或使用统计。点评由本机程序生成，不能代表多邻国的官方复盘。
+
+**示例**　自编的五局示例随插件提供。示例练习与个人棋库隔离，退出示例后不计入个人进度。语言选择仍会保留。
+
+**本地棋库**　PGN 文件在浏览器内处理。棋回存储标准化走法、执棋颜色、结果、可识别的对局日期（按天）、对局标识摘要、分析和进度。不会保留原始姓名、赛事标签、评注或上传棋谱。离线功能无需多邻国账号。语言包和 Stockfish 随扩展提供。切换语言时，标签页会临时保留棋盘和练习步骤，恢复后移除。
+
+**可选的站点同步**　仅在 [中国站对战记录页](https://www.duolingo.cn/chess-matches) 和 [国际站对战记录页](https://www.duolingo.com/chess-matches) 加载网站脚本以显示入口。两站的同步和打开时自动检查默认关闭。从 v0.6.0 升级时，自动检查会关闭。已使用 0.9.x 预览版的用户可能保留原有选择。勾选确认不能授予平台许可。请先核对 [中国站条款](https://www.duolingo.cn/terms) 和 [国际站条款](https://www.duolingo.com/terms?wantsPlainInfo=1)。未获明确许可时请选择本机 PGN。国际站只做过模拟验证。
+
+用户确认有权使用并发起同步，或明确启用打开时自动检查后，扩展可能打开所选站点的后台标签页。站点脚本识别该页自身加载的记录地址，使用浏览器现有登录状态向该站请求最近最多 100 条记录及必要详情。请求可能包含账号和对局标识，由对应站点处理。不会定时轮询，不读取密码或复制 Cookie，不访问无关浏览记录。开发者不接收棋谱、账号或练习记录。
+
+**存档与账号**　棋回不会对浏览器内的棋库和升级前副本另行加密。登录站点的账号和对局标识在本机转换为摘要，用于分开存储、去重和避免覆盖。摘要依然可能关联到具体账号。没有可靠归属的历史记录单独保留。一个 Chrome 配置里可以手动查看其他本机棋库，这项区分不能代替登录验证。共用电脑请分别使用 Chrome 配置，避免他人查看存档。
+
+**备份与删除**　手动备份是未加密的 JSON，含本机 PGN、两站全部账号的存档、账号与对局摘要、分析、练习和偏好，不含登录信息、站点访问确认和自动检查开关。只恢复可信文件。恢复会替换所有棋库并关闭两站同步。恢复过程的临时副本成功后清除。从旧版升级时，如有记录，会单独保留一次升级前副本，供「备份与恢复」下载。副本保存在本机 IndexedDB，恢复普通备份不会抹去该副本。
+
+可在「我的总结 → 同步设置与帮助」关闭同步。关闭同步不会清除已保存的内容。移除扩展会删除浏览器内的扩展数据，包括升级前副本。操作前请先备份。单局 PGN 包含走法、颜色和结果。下载文件、剪贴板内容需由自己另行管理。移除扩展不影响多邻国账号。
+
+**用途限制**　只用于用户可见的复盘、练习、存档和设置。不会出售数据或用于广告、信用评估、训练共享模型。从 Chrome API 获得的信息只用于上述功能。参见 [Chrome 网上应用店用户数据政策](https://developer.chrome.com/docs/webstore/program-policies/policies) 中的有限使用要求。
 
 ## English
 
-Examples and PGN practice run offline after setup. Read the [China site terms](https://www.duolingo.cn/terms) and [public terms](https://www.duolingo.com/terms?wantsPlainInfo=1) first. The public terms restrict automated collection of service content. Permission for automated personal history retrieval on the China site has not been verified. Use local PGN files if authorization is unclear.
+QiHui reviews completed chess games and turns positions into practice. It does not operate a user account service, analytics backend or ads. Commentary is generated on the device independently of Duolingo.
 
-The content script runs on the match history pages of [Duolingo China](https://www.duolingo.cn/chess-matches) and [Duolingo International](https://www.duolingo.com/chess-matches). International sync is experimental and off by default. It has only been tested with synthetic data. The checkbox records your confirmation of existing permission and cannot grant authorization. Manual checks, the button on that page and opted-in checks on launch use your existing same-origin session. QiHui may open the history page in a background tab. It does not ask for passwords, copy cookies or poll on a schedule. Changes to the website may break sync.
+**Sample games**　Five original examples are bundled with the extension. Practice in sample mode does not update your personal game library or review schedule. Your language choice is kept.
 
-The extension stores moves, side, result, hashed game identifiers, analysis, practice progress, preferences and a tab ID locally. Hashes do not ensure anonymity. Use separate browser profiles on shared devices. Cached records can remain visible after changing accounts.
+**Offline use**　PGN processing and practice work locally. The extension saves normalized moves, side, result, available game date at day precision, game digests, analysis and practice progress. Names, event fields, annotations and original PGN files are not retained. The chess engine and translations are bundled. Switching languages briefly saves the current position and exercise state in tab storage until resumption.
 
-Game archives, imported exercises, practice progress, and sync settings are stored separately for each site. The display language is shared. No telemetry or third-party game uploads. Dependency installation contacts npm. Use synthetic positions in public bug reports and never share login details, private games, browser data or raw site responses.
+**Optional sync**　A site script displays an entry point on the [China](https://www.duolingo.cn/chess-matches) and [international](https://www.duolingo.com/chess-matches) match history pages. Both sync and automatic checks start off. Upgrading from v0.6.0 turns automatic checks off. Settings from 0.9.x previews may persist. Use only if permitted under the applicable [China terms](https://www.duolingo.cn/terms) or [international terms](https://www.duolingo.com/terms?wantsPlainInfo=1). A checkbox cannot grant platform permission. International sync was tested with simulated data only.
+
+On request, or when opening the extension after enabling automatic checks, QiHui may open a background tab for the chosen site. It uses that page’s own history address and browser sign-in to request up to 100 recent records and relevant details from that site. These requests may include account and match identifiers processed by that site. The extension does not poll, read passwords, copy cookies or inspect unrelated browsing history. Developers do not receive accounts, games or progress.
+
+**Storage**　QiHui does not separately encrypt local libraries or pre-upgrade snapshots in the browser. Locally derived account and game digests separate records and detect duplicates. Digests may still be linkable to an account. Unattributed records are kept separate. Anyone using the same browser profile can manually select a saved notebook. Use different Chrome profiles on a shared device.
+
+**Backup and removal**　Unencrypted JSON backups contain local PGN games, all saved site accounts, digests, analysis, progress and settings. They exclude sign-in data, permission acknowledgments and automatic checks. Only restore trusted files. Restoring replaces all notebooks and turns off sync. Temporary recovery data is removed on success. When upgrading an existing library, one separate pre-upgrade snapshot stays in IndexedDB for download from Backup & restore, including after a regular restore. Turn off sync under Review → Sync settings & help. Removing the extension deletes its local data including that snapshot. Back up first. Exported PGNs contain moves, side and result. Manage downloads and clipboard contents separately.
+
+Data is used only for visible review, practice, storage and settings. It is not sold or used for ads, credit decisions or shared model training. Information obtained through Chrome APIs is used only for the features above. See the Limited Use section of the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies).
+
+[联系 / Contact](https://github.com/IvicaudaxW2/QiHui/issues) · 公开反馈请勿附上账号、私人棋谱或备份。Please omit private information, games and backups from public reports.

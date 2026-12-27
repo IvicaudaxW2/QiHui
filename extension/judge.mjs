@@ -1,6 +1,10 @@
 // Original Qihui rules. Sources, definitions, limitations and thresholds in SOURCES.md.
 // Only compare root scores from the player's side. Never estimate an Elo from a win rate.
 import { Chess, coords, names as N } from './core.mjs'
+import {example,develop,choose,support} from './teach.mjs'
+import {policies} from './profile.mjs'
+import {findFinish} from './finish.mjs'
+import {relay,activity,exposure,coaching} from './strategy.mjs'
 import { replay } from './sync.mjs'
 const value = { k: 100, q: 9, r: 5, b: 3, n: 3, p: 1 }
 const center = ['d4', 'e4', 'd5', 'e5']
@@ -29,6 +33,7 @@ const bucket = (b, m) =>
           : b.moveNumber() <= 10
             ? '开局调动'
             : '攻守调动'
+const castled=m=>m.flags.includes('k')||m.flags.includes('q')
 const direct = (b, m) =>
   b
     .moves({ verbose: true })
@@ -86,7 +91,7 @@ function setup(g, rows) {
       forced,
       options,
       u,
-      reply: hist[i + 1],
+      legal,previous:hist[i-1],reply: hist[i + 1],
       afterReply: hist[i + 2],
       kind,
       comparable,
@@ -495,37 +500,79 @@ function explain(s) {
 }
 
 // Leave the whole game out, including the moves after this decision.
-export function judge(games, raw) {
+export function judge(games, raw, {human=true,adapt=true}={}) {
   const sets = games.map((g, i) => setup(g, raw[i]))
+  const profiles=policies(sets)
   return games.map((g, j) => {
     const training = counts(sets.flatMap((s, k) => (k === j ? [] : s))),
       errors = [],
-      candidates = []
+      candidates = [], extra=[]
+    const profile={model:profiles[j],choices:0,captures:0,expected:0,costly:0,quiet:0,development:0,early:0,castled:false,available:false,castlePick:false,priorCaptures:0,combinations:0,finishes:0}
+    let priorFinish=null
     for (const s of sets[j]) {
       const { i, m, pos, best, played, alt, forced, options, u, reply, kind } = s
+      if(castled(m))profile.castled=true
+      if(s.legal.some(castled))profile.available=true
+      if(!castled(m)&&castled(alt))profile.castlePick=true
+      if(i<20&&'nb'.includes(m.piece)&&m.from[1]===(m.color==='w'?'1':'8'))profile.development++
+      if(i<20)profile.early++
       if (forced && !mate(m)) continue
       const skill = personal(training, kind),
         B = mix(best, skill.rate),
         loss = Math.max(0, B - mix(played, skill.rate))
       const gap = options.length > 1 ? Math.max(0, B - mix(options[1], skill.rate)) : 0
       const missed = s.wins.length && !mate(m),
-        danger = played.mate === -1 && best.mate !== -1
+        danger = played.mate < 0 && best.mate >= 0
+      const finish=findFinish(s)
+      if(finish)profile.finishes++
+      const isChoice=!forced&&!pos.inCheck()&&s.legal.some(x=>x.captured)&&s.legal.some(x=>!x.captured)
+      const capture=!!m.captured&&isChoice
+      if(isChoice){
+        profile.choices++
+        profile.priorCaptures+=s.baseCapture
+        profile.expected+=s.legal.reduce((v,x)=>v+(x.captured?s.probs.get(coords(x)):0),0)
+        if(capture){
+          profile.captures++
+          if(loss>=skill.cut)profile.costly++
+          if((finish||missed)&&!s.legal.find(x=>coords(x)===(finish?.paths[0][0]||coords(alt))).captured)profile.quiet++
+        }
+      }
+      const prob=s.prob??1
+      const loose=!missed&&!finish&&!danger&&u!==coords(alt)&&best.cp>played.cp&&played.mate===0&&exposure(s)
+      const teachLoose=loose&&best.cp-played.cp>=65&&(!m.captured||loss>=.04)&&
+        (loss>.012||best.cp-played.cp>=130)&&best.cp>-500
+      const teachCastle=castled(alt)&&!castled(m)&&!check(m)&&!m.captured&&i<42&&best.cp-played.cp>=45
+      const urgency=human?Math.min(.18,prob*.48):0
+      const decision=loss>=skill.cut*(1-urgency)
+      const repeated=finish&&priorFinish&&priorFinish.depth===finish.depth&&priorFinish.paths[0][0]===finish.paths[0][0]
+      priorFinish=finish
       const personalText = note(kind, skill)
-      if (!mate(m) && (missed || danger || loss >= skill.cut) && coords(alt) !== u) {
+      const standard=missed||danger||decision||finish||teachLoose||teachCastle
+      const idea=!missed&&!finish&&!danger&&!teachLoose&&example(s)
+      if (!mate(m) && (standard||idea) && coords(alt) !== u) {
+        if(repeated&&!decision&&!danger)continue
+        const answer=finish?.paths[0][0]||coords(alt)
         const band =
-          missed && !danger && loss < skill.cut
+          (missed||finish) && !danger && loss < skill.cut
             ? '收尾机会'
             : danger || loss >= 2.5 * skill.cut
               ? '明显失误'
-              : '失误'
-        const detail = explain(s)
-        if (band === '收尾机会') detail.story.mistake += '你仍占优，这里练的是更快结束对局。'
-        errors.push({
-          ...detail,
+              : !decision&&!missed ? '值得留意' : '失误'
+        const detail = !missed&&coaching(s,finish,danger,!decision&&teachLoose?loose:null,!decision&&teachCastle)||explain(s)
+        if (band==='收尾机会'&&finish&&m.captured){
+          detail.story.mistake='你用'+N[m.piece]+'吃掉了'+N[m.captured]+'，仍占优势。再找找有没有更快结束对局的办法。'
+          detail.coaching.mistake='Your capture kept the advantage. Can you finish the game faster?'
+        }
+        if (band === '收尾机会'&&!finish) detail.story.mistake += '你仍占优，这里练的是更快结束对局。'
+        const help=!idea&&!missed&&!finish&&!danger&&support(s,detail)
+        const target=standard?errors:extra
+        target.push({
+          ...detail,...(help||{}),
+          ...(idea?{...idea,theme:['trade','capture'].includes(idea.teaching)?'错过更好的吃子':'局面转折'}:{}),
           fen: m.before,
           side: g.side,
           played: u,
-          answer: coords(alt),
+          answer,prob,capture,quiet:capture&&!!(finish||missed)&&!s.legal.find(x=>coords(x)===answer).captured,priority:loss/skill.cut+(danger?3:0)+(missed ? .7:finish?.depth?0.35:0)+(human?prob*.4:0),
           source: '实战 · 第 ' + g.idx + ' 局',
           id: g.key + '/' + m.before + '|' + u,
           idx: g.idx,
@@ -537,20 +584,27 @@ export function judge(games, raw) {
           kind,
           loss,
         })
-        continue
+        if(standard)continue
       }
-      if (
+      const link=!mate(m)&&relay(s)
+      const practical=link&&loss<=skill.margin&&played.cp>=100&&best.mate===0
+      if (!practical&&(
         loss > skill.margin ||
         (!mate(m) &&
           (played.mate < 0 ||
             best.cp - played.cp > Math.round(65 + 45 * (1 - skill.rate)) ||
             (safeMate(best) && !safeMate(played))))
-      )
+      ))
         continue
-      const h = merit(m, pos, reply)
+      const h = link||activity(s)||merit(m, pos, reply)
+      if(link)profile.combinations++
       if (!h) continue
       const score = h.weight + gap * 8 + (1 - skill.rate) * 3 - 12 * loss
-      if (score >= 4.5)
+      // Rarity alone does not make a move good. Reserve the boost for a tactic
+      // or a position with a single engine stand-out and little human support.
+      const rare=human&&(link||(gap>.09&&coords(alt)===u))&&prob<.15
+      const bonus=rare?Math.min(1.7,-Math.log(Math.max(.001,prob))*.4):0
+      if (score+bonus >= 4.5)
         candidates.push({
           i,
           title: h.title,
@@ -558,16 +612,21 @@ export function judge(games, raw) {
           personal: personalText,
           kind,
           type: 'star',
-          score,
+          score:score+bonus, rare:!!rare, link:h.link, english:h.english,prob,
         })
     }
     const stars = []
     for (const h of candidates.sort((a, b) => b.score - a.score || a.i - b.i)) {
-      if (stars.length >= 5) break
-      if (stars.every((t) => Math.abs(t.i - h.i) >= 4)) stars.push(h)
+      if(stars.length>=Math.min(8,Math.max(4,Math.ceil(sets[j].length/6))))break
+      if(h.link||stars.every(t=>Math.abs(t.i-h.i)>=4||t.title!==h.title))stars.push(h)
     }
+    for(const h of candidates){
+      const updated=develop(sets[j].find(s=>s.i===h.i),h)
+      if(updated!==h)Object.assign(h,updated)
+    }
+    choose(sets[j],errors,extra,candidates,stars,human&&adapt)
     const pick = [...errors].sort(
-      (a, b) => b.loss / personal(training, b.kind).cut - a.loss / personal(training, a.kind).cut,
+      (a, b) => b.priority-a.priority,
     )[0]
     if (pick) pick.focus = true
     return {
@@ -575,7 +634,7 @@ export function judge(games, raw) {
       errors,
       stars: stars.sort((a, b) => a.i - b.i),
       skillCounts: counts(sets[j]),
-      model: 'level-1',
+      profile,model: 'level-3',
     }
   })
 }

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Analiză de șah"
+  },
+  "extensionSummary": {
+    "message": "Analizează mai multe partide de șah și vezi ce greșeli se repetă."
+  },
+  "syncAction": {
+    "message": "QiHui · Analiză"
+  }
+}

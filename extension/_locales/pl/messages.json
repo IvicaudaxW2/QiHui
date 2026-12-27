@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Analiza szachowa"
+  },
+  "extensionSummary": {
+    "message": "Przejrzyj kilka partii szachów i sprawdź, które błędy się powtarzają."
+  },
+  "syncAction": {
+    "message": "QiHui · Podsumowanie"
+  }
+}

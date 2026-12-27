@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Преглед шаховских партија"
+  },
+  "extensionSummary": {
+    "message": "Прегледај неколико шаховских партија и откриј које се грешке понављају."
+  },
+  "syncAction": {
+    "message": "QiHui · Преглед"
+  }
+}

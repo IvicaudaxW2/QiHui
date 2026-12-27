@@ -8,9 +8,9 @@ npm run build
 npm test
 ```
 
-构建脚本比对 SHA-256，复制五个运行时文件到 `extension/vendor/`。仓库忽略这个生成目录。自编测试不需要真实账号。
+构建脚本校验五个 npm 文件及 `licenses/` 中两份署名与许可文本的 SHA-256，再写入 `extension/vendor/`。这个生成目录共七个文件，不提交到 Git。自编测试无需登录。
 
-The build verifies SHA-256 digests and copies five files into the ignored `extension/vendor/` folder. Tests use synthetic games and a local engine. No account required.
+The build verifies the SHA-256 digests of five npm files and two notices from `licenses/` before writing all seven files to the ignored `extension/vendor/` folder. Tests use synthetic games and a local engine. No account required.
 
 | File in extension/ | Purpose |
 | --- | --- |
@@ -19,16 +19,18 @@ The build verifies SHA-256 digests and copies five files into the ignored `exten
 | evaluator.mjs, judge.mjs | UCI searches and personalized decisions |
 | core.mjs, player.mjs, art.mjs | Chess rules adapter, replay, board and original artwork |
 | sound.mjs, sounds/ | Local audio, output timing and [recording credits](../SOURCES.md) |
-| language.mjs, english.mjs | Localized UI, move explanations and English coaching |
+| language.mjs, locale-settings.mjs, i18n/, _locales/ | UI, regional fallbacks, teaching and Chrome metadata |
+| library.mjs, pgn-book.mjs, book-ui.mjs | Batch import, local PGN archive and scope selection |
+| workspace.mjs, transfer.mjs, journal-db.mjs | Account mapping, backup checks and interrupted restore recovery |
+| phase.mjs, recap.mjs | Phase filtering and practice selection |
 | index.html, style.css, app.mjs | Review, practice and preferences |
 
 ### Manual checks / 手动复核
 
-1. 打开错题本示例，在两种语言下试用提示与答案。Open the examples in both languages and test hints and solutions.
-2. 回放时切换语言，检查对局、棋步和复习记录。Switch languages during a replay. Check the game, move and practice history.
-3. 用自编局面验证双方视角、将杀和重复导入。Use synthetic positions to check both colors, mate and repeated imports.
-
-4. 在两个站点间切换，确认语言独立、国际站初始关闭、原中国站数据不变。Verify site isolation, the default-off International controls, and the original China archive. Automated tests use invented fixtures and make no Duolingo requests.
+1. 空白 Chrome 配置导入多局 PGN，检查重复、非法棋谱以及未知胜负。Import mixed PGNs in a clean Chrome profile and check duplicates, invalid games and unknown results.
+2. 选择一个阶段和失误类型，确认练习题属于同一组。切换语言后检查复习记录。Filter by phase and topic. Verify practice stays within that selection and switching languages preserves progress.
+3. 两站默认关闭同步。用模拟站点切换两个账号，核对存档无交叉。Check that sync is disabled by default and simulated accounts stay separate.
+4. 只在空白测试配置里恢复自编备份，核对替换范围、旧版副本和同意开关。Test restoration only in a disposable profile. Check the replacement scope, original snapshot and disabled sync.
 
 ## References
 

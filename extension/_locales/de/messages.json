@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · Schachanalyse"
+  },
+  "extensionSummary": {
+    "message": "Erkenne wiederkehrende Fehler in mehreren Schachpartien. Vergleiche Züge und übe die Stellung noch einmal."
+  },
+  "syncAction": {
+    "message": "QiHui · Analyse"
+  }
+}

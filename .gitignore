@@ -10,3 +10,15 @@ extension/vendor/
 Thumbs.db
 coverage/
 *.local.*
+
+# Keep local browser profiles, recordings, and backup exports private.
+/qa/
+/preview-091/
+/notes/
+/验证/
+/demo.cjs
+/empty.cjs
+/screens.cjs
+/商店草稿.md
+/调研与取舍.md
+QiHui-*.json

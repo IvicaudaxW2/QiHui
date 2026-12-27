@@ -1,0 +1,36 @@
+#libraryBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0 12px;color:#49665a;font-size:14px}
+#cloud #libraryBar select{padding:5px 24px 5px 9px;width:auto;max-width:100%;border:1px solid #d5e2d9;background-color:#fff;border-radius:8px;color:#184f42;font-size:14px;min-height:32px}
+#libraryBar #siteLabel{margin:0}
+#shelfInfo{font-size:13px;color:#607269}
+#cloud.hasGames #pull{margin-right:0}
+#cloud.hasGames #archive>.summarySwitch,#cloud.hasGames .summarySwitch{position:static;width:fit-content;max-width:100%;margin:0 0 14px}
+#cloud.hasGames #archive #scope{margin-bottom:10px}
+#cloud #archive .summarySwitch button {overflow-wrap:anywhere;white-space:normal}
+#globalOpt:not([hidden]){display:grid;gap:7px;line-height:1.55}
+#globalOpt[hidden],#cloud #syncOptions [hidden]{display:none!important}
+#accountChanged,#importedReport{padding:8px 12px;margin:6px 0 10px;color:#18513c;background:#e6f4df;border-radius:9px;overflow-wrap:anywhere}
+#localGate::backdrop{background:#f6faf6}
+#localGate p{font-size:15px;line-height:1.6}
+#localGate button{color:#1b5643;margin-top:8px}
+#localGate #verifyBook{background:#154c3d;color:white}
+#modal #status{white-space:pre-line;overflow-wrap:anywhere}
+#modal {max-height:91dvh;overflow:auto}
+#modal #pgnPanel p{line-height:1.58}
+#modal input[type=file]{max-width:100%}
+#cloud .line h1{overflow-wrap:anywhere;min-width:0}
+#cloud .line:first-child{gap:6px;flex-wrap:wrap}
+#cloud #syncOptions .siteRow:empty{display:none}
+#backups #saveOriginal{color:#154c3d;text-decoration:underline}
+#localeSheet button[data-locale] {overflow-wrap:anywhere}
+#localeSheet button[data-locale] small{flex-shrink:0}
+
+@media(min-width:820px){
+ #cloud.hasGames #archive>.summarySwitch,#cloud.hasGames #archive .summarySwitch{float:inline-end;margin-block:-48px 0}
+ #cloud.hasGames #archive #scope{padding-inline-end:42%;min-height:44px;display:flex;align-items:center;margin-bottom:6px;overflow-wrap:anywhere}
+ #cloud.hasGames #archive .summarySwitch{max-width:42%}
+ #cloud.hasGames #overviewPanel,#cloud.hasGames #perGamePanel{clear:both}
+ #cloud.hasGames #archive{display:flow-root}
+}
+#cloud #pull[hidden]{display:none!important}
+#cloud.hasGames #libraryBar{margin:0 0 4px}
+#cloud.hasGames #importedReport{margin:4px 0}

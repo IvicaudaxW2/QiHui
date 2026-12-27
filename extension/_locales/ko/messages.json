@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "QiHui · 체스 복기"
+  },
+  "extensionSummary": {
+    "message": "여러 대국에서 반복한 실수를 유형별로 확인해 보세요. 실제로 둔 수와 추천 수를 비교하고 같은 국면에서 다시 연습할 수 있어요."
+  },
+  "syncAction": {
+    "message": "QiHui · 복기"
+  }
+}

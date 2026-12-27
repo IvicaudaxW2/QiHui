@@ -96,11 +96,12 @@
             side,
             result,
             length: row.moveHistory?.length || 0,
-            listedMoves: Array.isArray(row.moveHistory) && row.moveHistory.length ? row.moveHistory : null,
+            listedMoves: complete && ended(row) && Array.isArray(row.moveHistory) && row.moveHistory.length ? row.moveHistory : null,
           }
         }),
       )
-      return { entries, version: 9, count: items.length, available: res.matchHistory.length }
+      const owner=await rowKey({matchId:'account:QiHui:09'})
+      return { owner, entries, version: 10, count: items.length, available: res.matchHistory.length }
     }
     if (msg.type !== 'game' || !Number.isInteger(msg.i) || !items[msg.i] || ownList() !== base)
       throw Error('会话或对局列表已变化')
@@ -188,7 +189,7 @@
     return true
   })
   const button = document.createElement('button')
-  button.textContent = site === 'cn' ? '棋回 · Sync' : 'QiHui · Review'
+  button.textContent = globalThis.chrome?.i18n?.getMessage?.('syncAction') || (site === 'cn' ? '棋回 · Sync' : 'QiHui · Review')
   button.style.cssText =
     'position:fixed;right:24px;bottom:30px;background:#11584e;color:white;font:600 16px system-ui;border:none;border-radius:12px;padding:14px 20px;box-shadow:0 3px 12px #183d3629;cursor:pointer;z-index:2000'
   button.onclick = (e) => {

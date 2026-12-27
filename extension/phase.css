@@ -1,0 +1,42 @@
+#cloud .phaseBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 14px -6px;
+}
+#cloud .phaseBar .phasePick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #446056;
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+#cloud .phasePick span {overflow-wrap: anywhere; white-space: normal}
+#cloud .phasePick b {font-weight: 650; font-variant-numeric: tabular-nums}
+#cloud .phaseBar .phasePick:hover {background: #ebf1eb}
+#cloud .phaseBar .phasePick[aria-pressed=true] {
+  background: var(--wash);
+  color: #173b33;
+  font-weight: 650;
+}
+@media (max-width: 580px) {
+  #cloud .phaseBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 10px -4px;
+  }
+  #cloud .phaseBar .phasePick {padding: 7px 4px; font-size: 13px}
+}
+@media (min-width: 360px) and (max-width: 580px) {
+  html:lang(zh) #cloud .phaseBar {grid-template-columns: repeat(4, minmax(0, 1fr))}
+}
