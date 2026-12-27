@@ -12,9 +12,9 @@
 - 支持批量导入 PGN、备份与恢复。
 - 支持 55 个语言及地区选项，部分内容使用英语。
 
-https://github.com/user-attachments/assets/e8d04107-b8ab-4fbc-9bc6-9644e23f3539
+[将杀回放 · 5 秒](docs/media/qihui-checkmate.mp4) · 点播放器右下角的喇叭，听木质落子声。
 
-[木质落子声与将杀 · 5 秒](docs/media/qihui-checkmate.mp4)
+https://github.com/user-attachments/assets/e8d04107-b8ab-4fbc-9bc6-9644e23f3539
 
 ![多盘复盘，按涉及的局数查看常犯的错误](docs/images/summary-zh.png)
 

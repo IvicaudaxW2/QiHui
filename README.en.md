@@ -12,9 +12,9 @@
 - Import multiple PGNs, back up your games and restore your progress.
 - Choose from 55 language and regional options. Some content appears in English.
 
-https://github.com/user-attachments/assets/e8d04107-b8ab-4fbc-9bc6-9644e23f3539
+[Checkmate · 5s](docs/media/qihui-checkmate.mp4) · Unmute the video to hear the wooden pieces land.
 
-[Wooden chess sounds and checkmate · 5s](docs/media/qihui-checkmate.mp4)
+https://github.com/user-attachments/assets/e8d04107-b8ab-4fbc-9bc6-9644e23f3539
 
 ![Recurring mistakes ranked by the number of games affected](docs/images/summary-en.png)
 
