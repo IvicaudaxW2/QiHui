@@ -53,6 +53,15 @@ test('failed initialization leaves a pending plaintext restore available for rec
   assert.deepEqual(f.records,{before:games,upgrade09:null})
 })
 
+test('cancellation while encrypting cannot commit an abandoned draft',async()=>{
+  const vault=fixture().open()
+  await vault.initialize(games,null)
+  const ctl=new AbortController()
+  const write=vault.write(1,previous,ctl.signal)
+  ctl.abort()
+  await assert.rejects(write,{name:'AbortError'})
+  assert.deepEqual(await vault.read(),{revision:1,values:games})
+})
 test('only one simultaneous initializer or writer can commit at a revision',async()=>{
   const f=fixture(), a=f.open(), b=f.open()
   for(const run of [v=>v.initialize(games,null),v=>v.write(1,previous)]){

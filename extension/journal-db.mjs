@@ -40,7 +40,12 @@ export function startPage() {
     await lock(async db=>{
       // A v1 page could still write plaintext. Refuse to migrate until it closes.
       if(!(await db.read())&&(await navigator.locks.query()).held.some(x=>x.name===reader))throw Error('busy')
-      publish(await migrate(db,localStorage))
+      const state=await migrate(db,localStorage)
+      publish(state)
+      if(state.restored){
+        sessionStorage.removeItem('qh.view.session')
+        history.replaceState(null,'','index.html#restored')
+      }
       channel=new BroadcastChannel('qh.vault.notice')
       channel.onmessage=()=>refreshVault().catch(()=>window.dispatchEvent(new Event('qh-error')))
     })
@@ -59,9 +64,9 @@ export function startPage() {
 export function refreshVault(){
   return lock(async db=>publish(await db.read(),true))
 }
-export function changeVault(fn) {
+export function changeVault(fn,signal) {
   return lock(async db=>{
-    const change=await mutate(db,fn)
+    const change=await mutate(db,fn,signal)
     publish(change.initial,true)
     publish(change)
     if(change.initial.revision!==change.revision)broadcast()

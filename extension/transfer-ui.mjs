@@ -154,7 +154,7 @@ export function mountBackup(busy) {
   }
   async function applyKey(){
     if(!mode||submit.disabled)return
-    if(saving||busy())return wait()
+    if(saving||busy()){reset();return wait()}
     const id=revision,kind=mode
     const password=first.field.value,confirmation=repeat.field.value
     first.field.value=repeat.field.value=''
@@ -190,7 +190,9 @@ export function mountBackup(busy) {
       first.field.focus()
     } finally {if(active(id))submit.disabled=false}
   }
-  dialog.addEventListener('close',reset)
+  dialog.addEventListener('close',()=>{if(!dialog.open)reset()})
+  // The back/forward cache may keep the dialog and all inputs alive.
+  window.addEventListener('pagehide',reset)
   dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault()})
   function totals(data,site){
     const {games:g,puzzles:p,progress:n,pending:a}=stats(data,site)

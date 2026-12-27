@@ -6,7 +6,7 @@ const prefs=['qh.lang','qh.site','qh.sound']
 const marker='qh.vault.ready'
 const intent='qh.vault.finalize'
 const permission=k=>/^qh\.(cn|global)\.(accepted|auto09)$/.test(k)
-const retired=k=>/^qh\..*(?:^|\.)(?:permitted|auto)$/.test(k)||k==='qh.auto'||k==='qh.permitted'
+const retired=k=>/\.(permitted|auto)$/.test(k)
 const internal=k=>k.startsWith('qh.') && !prefs.includes(k) && !permission(k) && k!==marker
 const pick=(data,test)=>Object.fromEntries(Object.entries(data).filter(([k])=>test(k)))
 const same=(a,b)=>a===b||!!a&&!!b&&Object.keys(a).length===Object.keys(b).length&&
@@ -50,7 +50,7 @@ async function finalize(db,store,state) {
     if(Object.keys(localValues(store)).some(internal))throw Error('conflicting legacy records')
     return state
   }
-  const {legacy,settings}=JSON.parse(values[intent])
+  const {legacy,settings,restored=false}=JSON.parse(values[intent])
   const existing=localValues(store)
   const sensitive=Object.keys(existing).filter(internal)
   if(sensitive.some(k=>existing[k]!==legacy[k]))throw Error('changed')
@@ -63,7 +63,7 @@ async function finalize(db,store,state) {
   }
   store.setItem(marker,'1')
   const clean=secureData(values)
-  return {revision:await db.write(revision,clean),values:clean}
+  return {revision:await db.write(revision,clean),values:clean,restored}
 }
 
 export async function migrate(db,store) {
@@ -82,7 +82,7 @@ export async function migrate(db,store) {
   }
   const previous=snapshot(staged)
   const hadRecords=Object.keys(previous).some(k=>/\.(archive|own|results|levelProgress|log)$/.test(k))
-  const original=upgrade09===undefined?(hadRecords?previous:null):upgrade09
+  const original=upgrade09??(hadRecords?previous:null)
   const values=secureData(staged.dump())
   const settings=viewData(staged.dump())
   if(hadRecords&&!settings['qh.site']&&Object.keys(values).some(k=>/^qh\.(archive|own|log|results|levelProgress)$/.test(k)))settings['qh.site']='cn'
@@ -94,14 +94,20 @@ export async function migrate(db,store) {
   return finalize(db,store,check)
 }
 
-export async function mutate(db,fn) {
+export function editResults(store,key,baseline,next) {
+  if(store.getItem(key)!==baseline)throw Error('changed')
+  store.setItem(key,JSON.stringify(next))
+}
+
+export async function mutate(db,fn,signal) {
   const initial=readable(await db.read())
+  signal?.throwIfAborted()
   const draft=table(initial.values)
   const result=fn(draft)
   if(result?.then)throw Error('unsafe async edit')
   const values=draft.dump()
   if(!same(secureData(values),values))throw Error('unexpected setting')
-  const revision=same(initial.values,values)?initial.revision:await db.write(initial.revision,values)
+  const revision=same(initial.values,values)?initial.revision:await db.write(initial.revision,values,signal)
   return {initial,revision,values,result}
 }
 
@@ -112,7 +118,7 @@ export async function replaceData(db,store,data,baseline) {
   const state=readable(await db.read())
   if(baseline!==JSON.stringify(privateData(state.values,store)))throw Error('changed')
   const values=secureData(data)
-  values[intent]=JSON.stringify({legacy:{},settings:viewData(data)})
+  values[intent]=JSON.stringify({legacy:{},settings:viewData(data),restored:true})
   const revision=await db.write(state.revision,values)
   try {return await finalize(db,store,{revision,values})}
   catch {throw Error('recover')}

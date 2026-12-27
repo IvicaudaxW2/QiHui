@@ -2,14 +2,16 @@
 
 # QiHui · 棋回
 
-[简体中文](README.md) · [Download for Chrome](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.9.1/QiHui-v0.9.1-Chrome.zip) · [Privacy](docs/privacy.md) · [How analysis works](docs/analysis.md)
+[简体中文](README.md) · [Download for Chrome · v0.9.1](https://github.com/IvicaudaxW2/QiHui/releases/download/v0.9.1/QiHui-v0.9.1-Chrome.zip) · [Privacy](docs/privacy.md) · [How analysis works](docs/analysis.md)
+
+> Local v0.9.2 preview. The public v0.9.1 download still stores games and backups in plain text.
 
 - Find the mistakes you make most often across your chess games.
 - Compare recent games with earlier ones to track your progress.
 - Review openings, middlegames and endgames separately.
 - Replay your move, your opponent’s reply and a suggested alternative.
 - Practice the same type of mistake in positions from your own games.
-- Import multiple PGNs, back up your games and restore your progress.
+- Import multiple PGNs. Keep your library encrypted and password-protect your backups.
 - Choose from 55 language and regional options. Some content appears in English.
 
 [Checkmate · 5s](docs/media/qihui-checkmate.mp4) · Unmute the video to hear the wooden pieces land.
@@ -27,8 +29,8 @@ https://github.com/user-attachments/assets/e8d04107-b8ab-4fbc-9bc6-9644e23f3539
 
 - **Install.** Download the file ending in `-Chrome.zip` from Releases and unzip it into a permanent folder. No Node.js needed. Go to `chrome://extensions`, enable Developer mode, select **Load unpacked** and choose the folder containing `manifest.json`.
 - **Import PGN.** Paste games or select a file. Import White and Black separately. Use the standard starting position. The local PGN library holds up to 100 games, with a limit of 1 MiB per file and 500 plies per game.
-- **Update.** If your version supports backups, save one first. Replace the files in the original folder, then click **Reload** in Chrome’s extension manager. Uninstalling removes local records.
-- **Move to a new device.** Backups contain all libraries and practice progress. The file is unencrypted. Restoring replaces all libraries and turns sync off. Back up the destination first.
+- **Update.** If your version supports backups, save one first. Close all QiHui tabs. Replace the files in the original folder, then click **Reload** in Chrome’s extension manager. The first migration encrypts your library and turns off sync. Uninstalling removes local records.
+- **Backups and new devices.** Set a password of at least 12 characters. A lost password cannot be recovered. Older plain backups are still accepted. Restoring replaces every library and turns off sync. Back up the destination first. Single-game PGN exports are plain text.
 
 ## Duolingo games
 

@@ -77,13 +77,15 @@ export function vaultForJournal(transaction,close) {
     })
     return 1
   }
-  async function write(expectedRevision,values) {
+  async function write(expectedRevision,values,signal) {
+    signal?.throwIfAborted()
     const bytes=encoded(records(values))
     const previous=await transaction(fields)
     const {key,revision}=await readAll(previous)
     unchanged(revision===expectedRevision)
     const vaultData=await seal(key,'library',revision+1,bytes)
     await transaction(fields,row=>{
+      signal?.throwIfAborted()
       keyOf(row)
       unchanged(row.vaultData?.revision===revision && row.vaultOriginal?.revision===1 &&
         previous.vaultData.iv.every((b,i)=>row.vaultData.iv[i]===b) &&

@@ -23,6 +23,37 @@ test('first open protects games and account keys, keeps display preferences and 
  await migrate(db,store)
  assert.equal(store.getItem('qh.cn.accepted'),'true')
 })
+test('an empty upgrade marker from an earlier version does not hide later games',async()=>{
+ const store=table(old),db=database({upgrade09:null})
+ await migrate(db,store)
+ assert.equal((await db.original())?.[account],'private')
+})
+test('absent vault after a completed migration never initializes an empty replacement',async()=>{
+ const db=database(),store=table({'qh.vault.ready':'1'})
+ await assert.rejects(migrate(db,store),/missing vault/)
+ assert.equal(await db.read(),null)
+})
+test('a stale editor cannot silently overwrite a different set of results',async()=>{
+ const {editResults}=await import('../extension/vault-model.mjs')
+ const store=table({'qh.results':'"赢"'})
+ const base=store.getItem('qh.results')
+ editResults(store,'qh.results',base,'赢和')
+ assert.throws(()=>editResults(store,'qh.results',base,'赢输'),/changed/)
+ assert.equal(store.getItem('qh.results'),'"赢和"')
+})
+test('restore resumes after an interruption following the encrypted commit',async()=>{
+ const store=table(old),db=database()
+ await migrate(db,store)
+ const baseline=JSON.stringify(privateData((await db.read()).values,store))
+ const write=db.write
+ let count=0
+ db.write=async(...args)=>{if(++count===2)throw Error('disk');return write(...args)}
+ await assert.rejects(replaceData(db,store,{'qh.results':'"赢"'},baseline),/recover/)
+ const resumed=await migrate(db,store)
+ assert.ok(resumed.restored)
+ assert.deepEqual(resumed.values,{'qh.results':'"赢"'})
+ assert.ok(!(await migrate(db,store)).restored)
+})
 test('recover a v1 interrupted restore in memory, retain the original upgrade copy separately',async()=>{
  const store=table(old),orig={'qh.log':'{}'}
  const db=database({before:{'qh.lang':'en','qh.results':'"和"'},upgrade09:orig})

@@ -80,3 +80,58 @@ test('large journals round trip through base64 conversion and file-size limits f
   assert.deepEqual(restored.data,bulk)
   await assert.rejects(decode(' '.repeat(43*1024*1024+1),password),/limit/)
 })
+
+test('cancel, close and history navigation forget masked fields and invalidate late file selections',async t=>{
+  // Only the browser boundary is replaced. Run the actual dialog event handlers.
+  const {mountBackup}=await import('../extension/transfer-ui.mjs')
+  const ids=new Map()
+  class Node extends EventTarget {
+    set id(id){this.name=id;ids.set(id,this)}
+    get id(){return this.name}
+    setAttribute(){}
+    append(){}
+    replaceChildren(){}
+    focus(){}
+    showModal(){this.open=true}
+    close(){this.open=false;this.dispatchEvent(new Event('close'))}
+  }
+  const standIn={
+    document:{createElement:()=>new Node(),body:new Node(),getElementById:id=>ids.get(id)},
+    location:{hash:''},navigator:{locks:{request:()=>Promise.resolve(null)}},window:new EventTarget()
+  }
+  for(const [key,value] of Object.entries(standIn)){
+    const old=Object.getOwnPropertyDescriptor(globalThis,key)
+    Object.defineProperty(globalThis,key,{configurable:true,value})
+    t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key]})
+  }
+  new Node().id='cloud'
+  mountBackup(()=>false)
+  const $=key=>ids.get(key)
+  const a=$('backupPassword'), b=$('backupRepeat')
+  assert.equal(a.type,'password')
+  assert.equal(b.type,'password')
+  $('backupOpen').onclick()
+  for(const action of [
+    ()=>$('cancelBackupKey').onclick(),
+    ()=>{$('backups').close();$('backupOpen').onclick()},
+    ()=>window.dispatchEvent(new Event('pagehide'))
+  ]){
+    $('saveBackup').onclick()
+    a.value=b.value=password
+    action()
+    assert.equal(a.value,'')
+    assert.equal(b.value,'')
+    assert.equal($('backupKeyPanel').hidden,true)
+    assert.equal($('restoreBackup').disabled,true)
+  }
+  const file=$('backupFile')
+  let finish
+  file.files=[{size:1024,text:()=>new Promise(resolve=>{finish=resolve})}]
+  const late=file.onchange()
+  $('backups').close()
+  $('backupOpen').onclick()
+  finish(await protect())
+  await late
+  assert.equal($('backupKeyPanel').hidden,true)
+  assert.equal($('restorePreview').hidden,true)
+})

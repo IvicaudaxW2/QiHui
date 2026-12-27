@@ -34,7 +34,7 @@ export async function saveBook({store,raw,side,progress,signal,analyze=analyzeDe
    if(target.getItem(key('archive'))!==baseline)throw new NotSaved('archive changed')
    localRecords(target,key).commit(data,own)
  }
- if(publish)await publish(apply)
+ if(publish)await publish(apply,signal)
  else apply(store)
  return {added:games.length,duplicates,skipped,updated:updates.length}
 }

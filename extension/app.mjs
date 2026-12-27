@@ -1,5 +1,6 @@
 import {vaultStore,changeVault,refreshVault,sealMemo,openMemo} from './journal-db.mjs'
 import {mountSyncConsent} from './sync-consent.mjs'
+import {editResults} from './vault-model.mjs'
 import {scopedKey,workspace,authorizeList,ambiguousPending} from './workspace.mjs'
 import {importBook} from './library.mjs'
 import {patternCopy} from './patterns-copy.mjs'
@@ -118,7 +119,7 @@ const make = (tag, label) => {
 }
 const records=localRecords(trying?exampleRecords(sample):vaultStore,storageKey,()=>warn(damagedText()))
 const {read,get}=records
-const editRecords=fn=>trying?fn(records):changeVault(store=>fn(localRecords(store,storageKey)))
+const editRecords=(fn,signal)=>trying?fn(records):changeVault(store=>fn(localRecords(store,storageKey)),signal)
 const save=(key,value)=>editRecords(draft=>draft.save(key,value))
 window.addEventListener('qh-error',()=>warn(damagedText()))
 const changeOwn = (fn) => navigator.locks.request(storageKey('own'),fn)
@@ -753,7 +754,7 @@ function count() {
   txt('count', '识别到 ' + s.length + ' 局')
   $('save').disabled = !s.length || s.length > 500
 }
-let fileVersion = 0, demoInput = false
+let fileVersion = 0, demoInput = false, resultsBase=null
 function allowInput(yes) {
   for(const id of ['pgn','pgnFile','testPgn','side','save']) $(id).disabled = !yes
 }
@@ -768,6 +769,8 @@ function modal(isStats, rows = '') {
   allowInput(true)
   player.stop()
   stats = isStats
+  if(stats)resultsBase=vaultStore.getItem(storageKey('results'))
+  $('results').disabled=false
   txt('modalTitle', stats ? '录入战绩' : tr('导入棋谱', 'Import PGN'))
   txt('status', '')
   for (const id of ['sideLine', 'pgnPanel', 'testPgn']) show(id, !stats)
@@ -829,27 +832,33 @@ $('pgnFile').onchange = async (e) => {
 }
 on('save', async () => {
   if (trying || controller || $('save').disabled) return
-  if (stats) {
-    try { await save('results', readResults($('results').value)) } catch(e) { txt('status',failureMessage(e,true)); return }
-    tab(true)
-    $('modal').close()
-    return
-  }
   const ctl = new AbortController()
   controller = ctl
   try {
     allowInput(false)
+    if(stats){
+      $('results').disabled=true
+      const next=readResults($('results').value),baseline=resultsBase
+      await changeVault(store=>editResults(store,storageKey('results'),baseline,next),ctl.signal)
+      if(controller!==ctl||ctl.signal.aborted)return
+      tab(true)
+      $('modal').close()
+      return
+    }
     const pgn = $('pgn').value.trim(),
       test = demoInput && pgn === testLine
     if (!pgn) return txt('status',tr('请先选择文件，或粘贴一局 PGN。','Choose a file or paste one PGN game first.'))
     if(!test){
       const report=await importBook({store:vaultStore,publish:changeVault,refresh:refreshVault,raw:pgn,side:$('side').value,signal:ctl.signal,
         progress:s=>{if(controller===ctl)txt('status',statusMessage(s))}})
+      if(controller!==ctl||ctl.signal.aborted)return
       const result=summaryText(report)
       if(!report.added&&!report.updated){txt('status',result);return}
       // A failure saving a preference must not suggest the committed games were lost.
+      const receipt=await sealMemo(result).catch(()=>null)
+      if(controller!==ctl||ctl.signal.aborted)return
       preference(()=>localStorage.setItem('qh.site','pgn'))
-      try {sessionStorage.setItem('qh.imported09',await sealMemo(result))}catch{}
+      if(receipt)preference(()=>sessionStorage.setItem('qh.imported09',receipt))
       history.replaceState(null,'','index.html?site=pgn#imported')
       location.reload()
       return
@@ -903,10 +912,14 @@ on('save', async () => {
     tab(false)
     $('modal').close()
   } catch (e) {
-    if (controller===ctl && !ctl.signal.aborted) txt('status', failureMessage(e,true))
+    if (controller===ctl && !ctl.signal.aborted) txt('status', stats&&e.message==='changed'
+      ?tr('其他窗口已更新战绩。请保留当前输入，重新打开战绩后再修改。','Results changed in another window. Copy your edits and reopen the editor.')
+      :failureMessage(e,true))
   } finally {
     if (controller === ctl) {
+      $('results').disabled=false
       allowInput(true)
+      if(stats)count()
       controller = null
     }
   }
@@ -1100,16 +1113,16 @@ function checkpoint(complete) {
       ctl.signal.throwIfAborted()
       localRecords(store,storageKey).save('levelProgress',snapshot)
       store.removeItem(storageKey('pending'))
-    })
+    },ctl.signal)
   }
   return changeOwn(async()=>{
     const next=await editRecords(draft=>{
-    ctl.signal.throwIfAborted()
-    const imported = draft.read('own', []).filter(q=>!q.source.startsWith('实战 · '))
-    const next = [...snapshot.games.flatMap(g=>candidates(g)), ...imported]
-    draft.commit(snapshot, next)
-    return next
-    })
+      ctl.signal.throwIfAborted()
+      const imported = draft.read('own', []).filter(q=>!q.source.startsWith('实战 · '))
+      const combined = [...snapshot.games.flatMap(g=>candidates(g)), ...imported]
+      draft.commit(snapshot, combined)
+      return combined
+    },ctl.signal)
     own = next
     reportChanged = true
   })
@@ -1117,7 +1130,7 @@ function checkpoint(complete) {
 const tell = (t) => {
   $('message').classList.remove('resting')
   txt('message', t)
-  document.title = tr('棋回 · ', 'QiHui · ') + translate(t).slice(0, 100)
+  document.title = tr('棋回 · 国际象棋复盘', 'QiHui · Chess review')
 }
 $('site').value = site
 $('site').onchange = () => {
@@ -1303,7 +1316,7 @@ async function refresh(tabId, onlyAnalysis, full) {
         if (res.error) throw Error(res.error)
         if(msg.type==='list'){
           ctl.signal.throwIfAborted()
-          const target=await changeVault(store=>{ctl.signal.throwIfAborted();return authorizeList(store,site,slot,res)})
+          const target=await changeVault(store=>authorizeList(store,site,slot,res),ctl.signal)
           ctl.signal.throwIfAborted()
           if(target!==slot){
             await switchToAccount(site,target)
